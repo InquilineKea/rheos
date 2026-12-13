@@ -2,6 +2,8 @@
 
 Compare human skin measurements, inspect the matrix and simulate how skin deforms and recovers. Rheos is an offline research and teaching tool, not a validated skin-quality score, treatment recommendation or lifespan predictor. The population, synthetic network and fluid experiments are separate.
 
+[Run the gripped dermis experiment](https://inquilinekea.github.io/rheos/#flexibility) &middot; [Read the results](https://inquilinekea.github.io/rheos/results/) &middot; [Download the 64 simulated probes](results/probes.csv)
+
 ![Rheos showing the collagen and elastic fiber signals in the same dermal volume, with one optical section on the right](sources/volume-preview.jpg)
 
 *Volume and section adapted from [Ueda et al. (2019), Supplementary Movie 1](https://doi.org/10.1038/s41598-019-47213-5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
@@ -16,7 +18,7 @@ Download [index.html](index.html) using GitHub's **Download raw file** button, t
 | --- | --- |
 | Skin quality (`#quality`) | Compare five age bands or open [Wrinkle calibration](index.html#calibration) to test matched human measurements against age alone. |
 | Living skin (`#living`) | Drag the six-layer schematic, separate the layers, select one and change its illustrated thickness. |
-| Matrix architecture (`#collagen`) | Switch between AFM and tensile data, volumetric dermis (`#volume`), spatial cells and matrix rescue (`#matrix`) and finite deformation (`#tensor`). |
+| Matrix architecture (`#collagen`) | Inspect volumetric dermis (`#volume`), compare mass loss (`#fatigue`) against [fixed-mass damage and gripped loading](index.html#flexibility), explore spatial cells (`#matrix`) or test finite deformation (`#tensor`). |
 | Mechanical resilience (`#resilience`) | Hold stress or strain, then unload. Scrub the history, inspect hysteresis and switch off softening. |
 | Facial expressions (`#expressions`) | Select a participant and pose. Compare the measured strain field to modeled wrinkle relief, and play the release. |
 | Rejuvenation lab (`#rejuvenation`) | Compare six restoration scenarios or test [collagen quantity vs quality](index.html#fibers) at fixed density, equal load or matched stiffness. |
@@ -276,6 +278,68 @@ The controlled differences apply at intervention. Subsequent local losses can di
 **One run, not a biological conclusion.** At 25% Y stretch, 20 releases reduce mean modeled mass to 80.08% and stress to 65.11% while hotspot count falls from 24 to 10. With the 10% cutoff margin, quantity immediately clears 2 and introduces 7 (15 total); architecture clears 1 and introduces 8 (17 total). Peak strains are 29.26% and 29.09% respectively. With a 12% margin the count ordering reverses (11 vs 7). After 10 more releases both single repairs have 14 hotspots at the original cutoff, but mean stress is 69.45% vs 63.75% of the starting value. This is a threshold- and direction-sensitive comparison under a particular uncalibrated fatigue law, not a treatment recommendation. Repeated regions of one image are not independent participants.
 
 **Files and reproduction.** `python -m sources.solve_fatigue` uses the checked-in atlas and writes `fatigue-data.js` (about 9.4 MB: nodal corrections, local stress, energy, remaining amounts, direction shifts and diagnostics). Use the same dependencies and single-thread BLAS settings as the single-load solver, then `node build.js`. Check with `python -m unittest discover -s tests` and `node --test`. The header **Export CSV** contains all 65 peak summaries for one chosen protocol. **Export regions** contains 576 rows in the shared phase or 2,304 across the four arms at the selected post-repair checkpoint. Strains, mass, shift and relative stress are fractions; nominal stress and energy density use normalized shear units. These CSVs are generated locally on demand.
+
+## Mechanical aging and reversible flexibility
+
+Open **Matrix architecture > Reversible flexibility** (`#flexibility`). This is a separate experiment from the uniform-boundary, mass-losing fatigue model. Switch between **Displacement** for relaxation and **Force** for creep. **Play test** shows the reference or edited mesh. The comparison plots always use the same imposed protocol. Change the response menu to inspect the force-extension loop, stored and dissipated energy, recruitment, local peaks, elastic constituent shares or the prior conditioning history. The time slider and plot markers follow the probe, not the 20 conditioning cycles.
+
+### Loading the microscopy mesh
+
+The reference is the same cleared, already extended Ueda scan, not relaxed living skin. The two end faces translate as rigid grips, without transverse motion. All other faces have natural zero-traction conditions, including unconstrained lateral contraction between the grips. This leaves 1,785 free components on the same 833-node, 576-element mesh with eight Gauss points per element. The equilibrium reaction per reference area is the volume mean of the axial first Piola stress. The solver tests positive determinants and a relative force residual below `1e-8`. This is a displacement path with a scalar inverse for force control, not a pressure load on the image or a new 3D solve at every animation frame.
+
+For each axis, all 8 combinations of the three damage effects and 2 elastic-fiber settings have independent gripped equilibria every 2.5 percentage points from 2.5% to 30% extension (384 nonzero states). Zero is known analytically. The browser linearly interpolates monotone reaction curves, recruitment and element-average peak strains. It uses the corresponding nodal corrections (0.01 micrometre quantization) to warp the first XY section and orthogonal outer cuts from the original atlas. The mesh view is textured outer surfaces, not a segmentation or an additional scan. The model does not extrapolate past its solved range. The upper part above 20% is outside the force calibration.
+
+### Constituents and fixed-mass damage
+
+Use the normalized ground matrix from `solve_dermis.py`. In each cell the SHG proxy supplies 13 reference directions and normalized weights `w_k`, not a measured density. For extension `x = |F n_k| - 1` and uniform slack `s` from `l` to `l+b`, a connected collagen spring stores `Kc/2 * mean_s(max(x-s,0)^2)`. Equivalently the mean energy per unit stiffness is `([x-l]_+^3 - [x-l-b]_+^3)/(6b)`. The recruited fraction is `clamp((x-l)/b,0,1)`, weighted over connected collagen. The 13 TPAF-proxy families instead store `Ke x^2/2` with no slack and a restoring force in either direction. These effective springs are not measurements of pure elastin or a prestress reconstruction. The elastic shares plot decomposes the instantaneous axial reaction before memory, not time-dependent attribution.
+
+Both axes start independently. For 20 prior excursions to 20% grip strain, solve equilibrium, unload elastically and update each cell and collagen direction:
+
+```text
+D_k += 2 mean_gauss(max(x_k - 0.03, 0)^2)
+fragmentation: transmitting fraction = exp(-0.75 D_k)
+sliding:       added slack          = 0.075 (1 - exp(-1.75 D_k))
+crosslinks:    h                    = 1.2 (1 - exp(-mean_k D_k))
+               additional energy    = h ||dev(F^T F)||^2 / 4
+```
+
+The dose is a hypothesis, not fitted. All three effects feed back into the next conditioning solve. Fragmented weights cease transmitting part of their tension but stay in the mass ledger, sliding increases effective slack without changing direction, and extra constraints resist distortion. None of the 13 amounts in any cell is changed. There is no reconstruction of individual breaks, molecular links or literal fiber sliding. The displayed interventions remove chosen effects **at the same accumulated dose**; they do not rerun a different history. **Restore all** sets the edited state equal to the reference. The elastic-fiber control removes only its mechanical springs. The subsequent timed probes do not add damage.
+
+### Independent human calibration
+
+The force source is [Ammam et al. (2024)](https://doi.org/10.1098/rsos.231712), [supplementary collection](https://doi.org/10.6084/m9.figshare.c.7249293), CC BY 4.0. Use the numeric attachment [rsos231712_si_002.txt](https://doi.org/10.6084/m9.figshare.25886331) (Figshare file 46495416), **not** the item titled "Extension Data", which contains a movie. SHA-256 `04b285811d0238a6a22882090559f8a4988fdb601dc114567d80982774f47192`. There are 24 usable forearm records, 8,501 samples per record (250 Hz), two directions per volunteer. The provided table spans one 4 s ramp to 4 mm across a 20 mm gap followed by 30 s at fixed displacement. It does not include an unloading trace. Subtract each initial force and retain every tenth sample. Average 45 and 135 degrees within each person and hold out index 3 in each of the four sex/group cells, keeping both directions together (8 training, 4 held out). No resampling of frames as independent people.
+
+The average of the two reference-axis reaction curves is a shape template, **not** a mapping of scan axes to Langer lines. Fit to the mean training force, weighting each ramp sample by `30/4` relative to a hold sample in the squared-error objective. Search `Kc = 24,90,240`, `Ke = 1,5`, `l = 0.01,0.06` with `b = 0.10`. At each of the 12 combinations fit a positive force multiplier, two nonnegative shares with total at most 0.97 and time constants in `[0.04,2]` and `[2,90]` s. The selected `(240,5,0.06,0.10)` reaches grid boundaries; it is **not** unique identification of either constituent. The gain is 2.364 equivalent N per normalized reaction. This is a transfer of aggregate response shape and scale between unrelated datasets, not participant matching, a prediction in MPa, or a force measured on the 633 micrometre scan.
+
+The mean absolute force error, averaged over the 851 time samples within person and then over the four held-out people, is 0.4715 N versus 0.4718 N for reusing the training curve. At 4 s the model predicts 4.22 N vs 3.27 N for the held-out mean; at 34 s it predicts 1.74 N vs 1.31 N. The small split gives no convincing individual prediction advantage. The viewer exports a display subset of the time points; errors use all 851. Calibration does not test the damage, recovery, force-controlled or modal predictions.
+
+### Reduced time response and work
+
+Let `q(e)` be the scaled elastic grip reaction at engineering strain `e`. A positive two-branch quasi-linear memory acts on this scalar reaction:
+
+```text
+tau_i dz_i/dt = q(e) - z_i,  z_i(0) = 0
+force = q(e) - sum_i g_i z_i
+(g_1,g_2) = (0.58304,0.18328), (tau_1,tau_2) = (0.7501,9.9140) s
+```
+
+The fitted time constants describe the combined forearm response. At each step (at most 0.04 s), integrate the branch exactly for a linear change of `q`. With force prescribed, solve the resulting linear equation for `q` and invert the piecewise-linear gripped path. The local shape is the static solution at that strain. This reduction omits local time-dependent stress redistribution, inertia, fluid transport and changes in the relaxation spectrum with damage. A one-second linear **force** release follows either hold; free recovery continues at zero force. Later cycles start from the current state including branch memory. A finite residual is delayed recoil, not permanent set. Recovery is `1 - residual strain / hold-end strain`. Turning off memory leaves the same instantaneous elastic path.
+
+For `V(e) = integral_0^e q(x) dx` and `r_i = inverse_q(z_i)`, stored energy is `20 * [V(e) - sum_i g_i (V(r_i) + z_i (e-r_i))]` in equivalent mJ (N mm). Work integrates the elastic part exactly across the knots and the memory correction by trapezoidal quadrature, with exactly zero external work during free recovery. Dissipation is work minus storage; net loop area alone includes any change in stored energy. The probe does not estimate metabolic expenditure or damage energy.
+
+### Tangent modes and checks
+
+At a common 10% strain, hold both grips fixed. Solve `K v = lambda M v` for the 12 lowest eigenpairs of the consistent elastic tangent using a lumped geometric volume matrix `M`. Report `lambda` times reference grip length squared in the normalized matrix units. These are elastic stiffness modes, not measured vibration frequencies or relaxation times. Compliance weights `w_i = 1/lambda_i` give an effective count `(sum w_i)^2 / sum(w_i^2)` within the 12-mode subset. Sum compliance measures magnitude, not evenness. Modes are sorted by stiffness separately; signs and rotations in nearly degenerate subspaces are arbitrary. Display vectors are rescaled to at most 70 micrometres and quantized to signed bytes. The animation is for inspection only.
+
+In the default Y probe, fixed mass with all three damage effects changes effective count from 8.16 to 8.11, but sum compliance from 0.350 to 0.405. In X the effective count instead rises from 7.95 to 8.05. An inevitable reduction of accessible modes is **not** established. At 0.6 equivalent N along Y, the 30 s hold reaches 11.03% vs 15.99% strain. For these two endpoint backbone reactions, separate nonlinear solves give 11.16% and 16.12% (about 0.13 percentage points interpolation error each). This is a spot check, not an error bound. Reducing the time step from 0.04 to 0.01 s changes final stored-work loss by less than 0.001 equivalent mJ in both default Y protocols. Mesh convergence and experimental validation of the deformation field remain open.
+
+**Rebuild.** `node build.js` uses the included `flex-data.js` and requires no network. To regenerate the approximately 4 MB data module, use `python -m sources.solve_flexibility` with the same Python dependencies and single-threaded BLAS settings as the original dermis solver. The script retrieves only the verified numeric supplement if absent, writes local intermediate files `sources/flex-families.npz` and `sources/flex-fit.json`, and uses up to five workers. The first cache stores texture-derived directions keyed by the atlas hash. Run `node build.js` afterwards. Run `node --test` and `python -m unittest discover -s tests` for offline checks, including grip reactions, frame indifference, tangent differences, mass, passivity, held-out error and control laws. The top CSV button exports both trajectories; the other two exports give mode and calibration summaries.
+
+### Published results
+
+[The results article](https://inquilinekea.github.io/rheos/results/) compares one timed probe per state. [probes.csv](results/probes.csv) has 32 mechanical states by two control laws. [trajectories.csv](results/trajectories.csv) contains the full 0.04 s histories of the reference and all-three-damage states with recoil on, for both image axes and both protocols. [forearm-fit.csv](results/forearm-fit.csv) contains the displayed calibration means and the reference model, not individual participant records. Equivalents in N and mJ refer to the 20 mm test. Strains, mass, recruitment and recovery are fractions. The 10% mode statistics repeat across the two protocols for each material state.
+
+Recreate the three tables from the offline model with `node results/export.js`, then the figure with `python results/plot.py` (Matplotlib). Neither needs a server or a new fit. These are deterministic model comparisons, not replicates or biological effect sizes.
 
 ## What comes from collagen measurements
 

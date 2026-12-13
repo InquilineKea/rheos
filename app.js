@@ -554,7 +554,7 @@ $("experimentRun").onclick = experiment;
 const cohort = createCohortView(() => loadVolume().model);
 const tissue = createTissue();
 const collagen = createCollagenView();
-let stackView, matrixView, tensorView, fatigueView, pendingLoad;
+let stackView, matrixView, tensorView, fatigueView, flexView, pendingLoad;
 function getMatrixView() {
     matrixView ??= createMatrixView(downloadRows, load => {
         pendingLoad = load;
@@ -576,6 +576,7 @@ function downloadRows(rows, name) {
 }
 
 $("export").onclick = () => {
+    if (page === "flexibility") return downloadRows(flexView.exportRows(), "rheos-flexibility.csv");
     if (page === "fatigue") return downloadRows(fatigueView.exportRows(), "rheos-fatigue-history.csv");
     if (page === "volume") return downloadRows(stackView.exportRows(), "rheos-dermal-texture.csv");
     if (page === "calibration") return downloadRows(calibration.rows(), "rheos-wrinkle-calibration.csv");
@@ -593,7 +594,7 @@ function route() {
     const hash = location.hash.slice(1);
     cancelAnimationFrame(frame);
     const planarStart = new URLSearchParams(location.search).get("mode") === "2d";
-    const architecture = ["collagen", "volume", "fatigue", "matrix", "tensor"];
+    const architecture = ["collagen", "volume", "fatigue", "flexibility", "matrix", "tensor"];
     page = [...skinLab.pages, ...architecture, "calibration", "sandbox", "longevity", "simulator", "experiments", "model"].includes(hash) ? hash : planarStart ? "simulator" : "quality";
     for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== page;
     $("skArchitecture").hidden = !architecture.includes(page);
@@ -613,6 +614,7 @@ function route() {
         : page === "collagen" ? "Export measured, digitized and modeled collagen data"
         : page === "volume" ? "Export the selected region's 16 depth bands and modeled stretch"
         : page === "fatigue" ? "Export the shared history and all four repair trajectories"
+        : page === "flexibility" ? "Export the two complete gripped test trajectories"
         : page === "matrix" ? "Export both model trajectories and placement sensitivity"
         : page === "tensor" ? "Export the current deformation, strain and stress tensors for all three states"
         : page === "sandbox" ? "Export tissue history, swap results and injury comparison"
@@ -630,6 +632,7 @@ function route() {
         : page === "matrix" ? "Cross-study matrix experiment"
         : page === "tensor" ? "3D loading model"
         : page === "fatigue" ? "Fatigue and repair"
+        : page === "flexibility" ? "Reversible flexibility"
         : page === "collagen" ? "Human collagen" : page === "volume" ? "Dermal microscopy" : "Aging and longevity";
     if (page !== "collagen") collagen.pause();
     skinLab.show(page);
@@ -647,6 +650,10 @@ function route() {
         });
         fatigueView.show();
     } else fatigueView?.pause();
+    if (page === "flexibility") {
+        flexView ??= createFlexView(downloadRows);
+        flexView.show();
+    } else flexView?.hide();
     if (page === "volume") {
         stackView ??= createDermalVolume(downloadRows);
         stackView.show(pendingLoad);

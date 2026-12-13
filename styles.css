@@ -752,6 +752,103 @@ body:has(.expanded) { overflow: hidden; }
     #volume .actions svg { display: none; }
 }
 
+/* Force and displacement probes on the gripped scan. */
+#flexibility { --reference: #11776f; --edit: #b34d17; --gold: #ffcf7c; }
+.fx-layout {
+    display: grid; grid-template-columns: minmax(0,1.65fr) minmax(366px,1fr);
+    gap: 18px; margin-bottom: 18px;
+}
+.fx-layout.fx-modal { grid-template-columns: 1fr 1fr; }
+#flexibility .sk-stage { background: radial-gradient(ellipse at 47% 37%,#204c58,#081d29 78%); }
+#flexibility .sk-stage .between { flex: none; }
+#flexibility .mode-row button { color: #4c636c; padding-inline: 14px; }
+#flexibility .mode-row button[aria-pressed=true] { color: var(--accent); }
+#flexibility .sk-stage button[value="1"][aria-pressed=true] { color: var(--edit); }
+#flexibility .sk-stage .mode-row { background: #ecfcff14; border-color: #bad9df42; }
+#flexibility .sk-stage .mode-row button:not([aria-pressed=true]) { color: #e3f2f4; }
+#fxModeState { margin: 10px auto 0; }
+#flexibility #fxLimit { color: #893c14; font-weight: 750; }
+#fxScene { height: clamp(285px,25vw,380px); }
+#fxScene, #fxModeScene { margin-inline: auto; }
+.fx-key { color: var(--gold); font-size: 12px; }
+#fxPhase { color: #c5efe8; font: 500 12px var(--mono); }
+#fxLive {
+    display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px;
+    border-top: 1px solid #c3e6e236; padding-top: 12px; margin: 12px 0 10px;
+}
+#fxLive div { color: #c2d6db; font-size: 12px; }
+#fxLive strong { color: white; display: block; font: 500 clamp(16px,1.55vw,23px) var(--mono); margin-top: 3px; }
+.fx-time { display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr) 78px; gap: 15px; color: #d8ecef; font-size: 12px; }
+.fx-time output { color: #a4eadc; font: 500 14px var(--mono); text-align: right; }
+.fx-time input[type=range] { margin: 7px 0; --accent: #58cdbd; min-width: 0; }
+.fx-jumps { display: flex; gap: 6px; margin-top: 8px; }
+.fx-jumps button, #fxOscillate { font-size: 12px; min-height: 34px; background: #d1f8ff0d; border-color: #b6e5ec40; color: #ecfafa; }
+.fx-jumps button { flex: 1; padding: 4px; }
+.fx-jumps button:hover, #fxOscillate:hover { background: #c7e4f425; }
+.fx-inputs label { font-size: 13px; }
+#fxControl { display: flex; margin: 15px 0; }
+#fxValue { font: 500 14px var(--mono); color: var(--accent); }
+.fx-times { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; margin: 6px 0 18px; }
+.fx-times label { color: var(--muted); font-size: 12px; }
+#flexibility .fx-times select { display: block; width: 100%; margin-top: 5px; padding: 5px 7px; color: var(--ink); font-size: 13px; }
+.fx-inputs .switch { cursor: pointer; gap: 9px; font-weight: 700; }
+.fx-inputs .switch input { flex: none; }
+.fx-edit { padding-top: 16px; margin: 19px 0 14px; border-top: 1px solid var(--border); }
+#fxRestore { font-size: 12px; padding-inline: 9px; min-height: 34px; }
+.fx-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 9px; }
+.fx-layout p { color: var(--muted); }
+#flexibility #fxDamage {
+    color: #165850; background: #e9f6f2; border-left: 3px solid var(--reference);
+    font-size: 13px; padding: 9px 12px; margin-top: 20px;
+}
+#fxGraph, #fxFit { height: 267px; margin: 18px 0 10px; }
+.fx-legend { display: flex; gap: 7px 19px; flex-wrap: wrap; font-size: 12px; margin-top: 13px; }
+.fx-legend span { display: flex; align-items: center; gap: 8px; }
+.fx-legend span::before { content: ""; border-top: 3px dashed var(--reference); width: 22px; }
+.fx-legend span:nth-child(2)::before { border-top: 3px solid var(--edit); }
+.fx-legend span:nth-child(3)::before { border-top: 3px dotted #4057ac; }
+#fxOutcome { margin: 5px 0 10px; }
+.fx-table { font-size: 13px; margin-block: 14px; }
+.fx-table > div { display: grid; grid-template-columns: 1.6fr 1fr .94fr; border-bottom: 1px solid var(--border); gap: 7px; padding: 8px 0; align-items: center; }
+.fx-table span + span { text-align: right; font: 500 13px var(--mono); }
+.fx-table div:first-child span { font: 800 12px Manrope,sans-serif; color: var(--reference); }
+.fx-table div:first-child span:last-child { color: var(--edit); }
+#fxModeName { font: 500 12px var(--mono); }
+#fxSpectrum { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); margin: 14px 0 34px; gap: 4px; }
+#fxSpectrum button { position: relative; min-width: 0; height: 148px; align-items: end; gap: 2px; border: 1px solid transparent; border-bottom-color: #becdcd; border-radius: 5px 5px 0 0; padding: 6px 2px 0; background: linear-gradient(#f6f9f900,#edf2f3); }
+#fxSpectrum button:is(:hover,[aria-pressed=true]) { border-color: #74afa9; background: #e3f2ef; }
+#fxSpectrum button i { width: 39%; background: var(--reference); border-radius: 2px 2px 0 0; }
+#fxSpectrum button i + i { background: var(--edit); }
+#fxSpectrum button span { position: absolute; bottom: -22px; font: 500 12px var(--mono); }
+#flexibility .fx-mode-stage p { color: #c2d7dd; }
+#fxModeScene { height: 315px; }
+#fxCalibration b { color: var(--ink); }
+@media (max-width: 920px) {
+    .fx-layout, .fx-layout.fx-modal { grid-template-columns: minmax(0,1fr); }
+    #fxScene { height: clamp(235px,51vw,380px); }
+    #fxModeScene { height: clamp(210px,46vw,320px); }
+    .fx-inputs .switch { min-height: 28px; }
+}
+@media (max-width: 530px) {
+    #flexibility .sk-stage { padding: 15px; }
+    #fxLive { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .fx-key, #fxPhase, .fx-jumps button { font-size: 11px; }
+    .fx-jumps { gap: 4px; }
+    .fx-jumps button { min-width: 0; padding-inline: 1px; }
+    .fx-table, .fx-table span + span, .fx-inputs .switch { font-size: 12px; }
+    .fx-time { gap: 8px; grid-template-columns: auto minmax(0,1fr) 70px; }
+    #fxGraph, #fxFit { height: 234px; }
+    #flexibility .data-plot text { font-size: 10px; }
+    #fxSpectrum { gap: 1px; }
+    #fxSpectrum button { gap: 1px; padding-inline: 1px; }
+    .fx-inputs .switch { gap: 6px; }
+    #flexibility .fx-times select { font-size: 12px; padding-inline: 3px; }
+}
+@media (max-width: 370px) {
+    .fx-checks { grid-template-columns: 1fr; gap: 6px; }
+    .fx-table, .fx-table span + span { font-size: 11px; }
+}
+
 /* Matched fatigue trajectories on the original material coordinates. */
 #fatigue .page-title .sk-selects select { min-width: 100px; }
 #ftPhase { font-size: clamp(19px,1.75vw,25px); margin-top: 4px; }

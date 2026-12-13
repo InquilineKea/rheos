@@ -81,11 +81,15 @@ def material_response(f, material, tangent=False):
 class Mesh:
     """Conforming trilinear hexahedra, full 2 x 2 x 2 Gauss integration."""
 
-    def __init__(self, shape=SHAPE, size=SIZE):
+    def __init__(self, shape=SHAPE, size=SIZE, grip_axis=None):
         nx, ny, nz = shape
         spacing = np.array(size) / shape
         nodes = np.arange((nx + 1) * (ny + 1) * (nz + 1)).reshape(nz + 1, ny + 1, nx + 1)
         self.interior = nodes[1:-1, 1:-1, 1:-1].ravel()
+        if grip_axis is not None:
+            # Rigid end grips translate axially. All remaining surface nodes
+            # are unknowns with natural (traction-free) boundary conditions.
+            self.interior = np.moveaxis(nodes, 2-grip_axis, 0)[1:-1].ravel()
         self.dofs = 3 * nodes.size
         self.free = (3 * self.interior[:, None] + np.arange(3)).ravel()
         offsets = np.array(list(product(range(2), repeat=3)))
@@ -110,9 +114,11 @@ class Mesh:
         u = offsets[self.ids]
         return affine + (u @ self.b.reshape(-1, 24).T).reshape(-1, 8, 3, 3)
 
+    response = staticmethod(material_response)
+
     def evaluate(self, affine, offsets, material, tangent=False):
         f = self.gradients(affine, offsets)
-        energy, p, jac, h = material_response(f, material, tangent)
+        energy, p, jac, h = self.response(f, material, tangent)
         # Common cell volume / 8 cancels from equilibrium and residual ratios.
         local = p.reshape(-1, 72) @ self.b.reshape(-1, 24)
         force = np.bincount(self.ids.ravel(), local.ravel(), minlength=self.dofs)

@@ -18,6 +18,10 @@
     <script defer src="fatigue-data.js"></script>
     <script defer src="fatigue.js"></script>
     <script defer src="fatigue-view.js"></script>
+    <script defer src="flex-data.js"></script>
+    <script defer src="flexibility.js"></script>
+    <script defer src="flex-scene.js"></script>
+    <script defer src="flex-view.js"></script>
     <script defer src="dermal-volume.js"></script>
     <script defer src="matrix-data.js"></script>
     <script defer src="matrix.js"></script>
@@ -95,6 +99,7 @@
         <div class="sk-sub" id="skArchitecture" hidden>
             <a href="#collagen">AFM &amp; tensile data</a><a href="#volume">3D dermis</a>
             <a href="#fatigue">Fatigue &amp; repair</a>
+            <a href="#flexibility">Reversible flexibility</a>
             <a href="#matrix">Spatial cells &amp; matrix rescue</a><a href="#tensor">3D loads</a>
             <a href="#model">Methods</a>
         </div>
@@ -189,7 +194,7 @@
             <p>Drag to orbit. Cell positions, fibers and layer geometry are illustrative, not reconstructed histology. <a href="#resilience">Test this state under load &rarr;</a></p>
         </section>
         <section id="resilience" class="sk" hidden>
-            <div class="page-title"><div><h1>Mechanical resilience</h1><p>Compare repeated loading and free recovery against a matched untreated state.</p></div>
+            <div class="page-title"><div><h1>Mechanical resilience</h1><p>Compare repeated loading and free recovery against a matched untreated state. <a href="#flexibility">Test the gripped 3D mesh &rarr;</a></p></div>
                 <button class="primary" id="skRun">Play test</button></div>
             <div class="sk-state"></div>
             <div class="sk-split">
@@ -782,10 +787,115 @@
             <p>One scan or flat image supplies texture for all three states. Model support comes from <a href="#matrix">Matrix rescue</a>, not from the donor&rsquo;s age. The images are affine warps, not recorded tissue under load. The extra test does not change the cells or imply tissue failure. <a href="#model">Equations &amp; sources &rarr;</a></p>
         </section>
 
+        <section id="flexibility" class="sk" hidden>
+            <div class="page-title">
+                <div><h1>Mechanical aging &amp; flexibility</h1>
+                    <p>Can a network lose function without losing collagen? Compare the same scan before and after simulated damage.</p></div>
+                <div class="actions"><button id="fxReset">Reset</button><button class="primary" id="fxPlay">Play test</button></div>
+            </div>
+            <div class="fx-layout">
+                <article class="panel sk-stage fx-stage">
+                    <div class="between">
+                        <span class="sk-kicker">Gripped dermis &middot; simulated</span>
+                        <div class="mode-row" id="fxState" role="group" aria-label="Displayed specimen">
+                            <button value="0">Reference</button><button value="1">Edited</button>
+                        </div>
+                    </div>
+                    <canvas id="fxScene" tabindex="0" aria-label="Model of gripped dermis. Drag or use arrow keys to orbit. Home resets the view."></canvas>
+                    <div class="between fx-key"><span>Gold: grips &middot; Free lateral surfaces</span><span id="fxPhase"></span></div>
+                    <div id="fxLive"></div>
+                    <label class="fx-time">Time <input type="range" id="fxTime" min="0" step="1" aria-label="Elapsed simulation time"><output id="fxClock"></output></label>
+                    <div class="fx-jumps" id="fxJumps"><button>Start</button><button>Ramp end</button><button>Hold end</button><button>Release</button><button>Rest end</button></div>
+                </article>
+                <article class="panel sk-box fx-inputs">
+                    <div class="between"><h2>Loading protocol</h2>
+                        <div class="mode-row" id="fxAxis" role="group" aria-label="Image pull axis"><button value="x">X</button><button value="y">Y</button></div></div>
+                    <div class="mode-row" id="fxControl" role="group" aria-label="Controlled quantity">
+                        <button value="extension">Displacement</button><button value="force">Force</button>
+                    </div>
+                    <label class="between" for="fxAmplitude"><span id="fxInputName"></span><output id="fxValue"></output></label>
+                    <input type="range" id="fxAmplitude" min="5" max="25" step="1" value="20">
+                    <div class="fx-times">
+                        <label>Ramp<select id="fxRamp"><option value="1">1 s</option><option value="4">4 s</option><option value="8">8 s</option></select></label>
+                        <label>Hold<select id="fxHold"><option value="2">2 s</option><option value="10">10 s</option><option value="30">30 s</option></select></label>
+                        <label>Rest<select id="fxRest"><option value="4">4 s</option><option value="12">12 s</option><option value="60">60 s</option></select></label>
+                        <label>Cycles<select id="fxCycles"><option>1</option><option>3</option><option>5</option></select></label>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="fxMemory" checked>Viscoelastic memory in both states</label>
+                    <div class="between fx-edit"><h2>Edited architecture</h2><button id="fxRestore">Restore all</button></div>
+                    <div class="fx-checks">
+                        <label class="switch"><input type="checkbox" id="fxFragment">Fragmentation</label>
+                        <label class="switch"><input type="checkbox" id="fxSlip">Fiber sliding</label>
+                        <label class="switch"><input type="checkbox" id="fxLinks">Extra crosslinks</label>
+                        <label class="switch"><input type="checkbox" id="fxElastin">Elastin recoil</label>
+                    </div>
+                    <p id="fxDamage"></p>
+                    <p>After 20 conditioning cycles at 20% stretch, the test holds damage fixed. Turn off a mechanism to remove its effect. Elastin recoil is a separate spring, not another type of damage.</p>
+                </article>
+            </div>
+            <div class="fx-layout">
+                <article class="panel sk-box">
+                    <div class="between"><h2>Mechanical response</h2>
+                        <select id="fxMetric" aria-label="Response variable">
+                            <option value="force">Force over time</option><option value="strain">Strain over time</option>
+                            <option value="loop">Hysteresis loop</option><option value="recruited">Collagen recruitment</option>
+                            <option value="components">Elastic force shares</option>
+                            <option value="storage">Stored energy</option><option value="dissipation">Dissipation</option>
+                            <option value="peak">Peak local strain</option><option value="conditioning">Prior damage cycles</option>
+                        </select></div>
+                    <div class="fx-legend" id="fxLegend"></div>
+                    <svg class="data-plot" id="fxGraph" role="img" aria-label="Response of reference and edited networks"></svg>
+                    <p id="fxNote"></p>
+                    <p id="fxLimit" hidden>This test exceeds the 20% grip strain reached in the human calibration. Larger extensions are extrapolations.</p>
+                </article>
+                <article class="panel sk-box">
+                    <span class="sk-kicker">Same protocol &middot; last cycle</span>
+                    <h2 id="fxOutcome"></h2>
+                    <div class="fx-table" id="fxResults"></div>
+                    <p>Force and energy use the equivalent 20 mm forearm test, not the size or force of this microscopy specimen. The one-second force release is followed by zero-force recovery.</p>
+                </article>
+            </div>
+            <div class="section-title"><h2>Which deformations are accessible?</h2><button id="fxExportModes">Export modes</button></div>
+            <div class="fx-layout fx-modal">
+                <article class="panel sk-box">
+                    <div class="between"><span class="sk-kicker">12 softest modes &middot; 10% extension</span><span id="fxModeName"></span></div>
+                    <div class="fx-legend"><span>Reference</span><span>Edited</span></div>
+                    <div id="fxSpectrum" role="group" aria-label="Compliance by mode rank"></div>
+                    <p>Select a pair of bars to inspect a mode. Height shows inverse stiffness on a common relative scale. Modes are ranked within each state; the same rank need not be the same motion.</p>
+                    <div class="fx-table" id="fxModeStats"></div>
+                    <p>Effective count describes how evenly compliance is shared by these 12 modes. It is not a count of all possible motions or a biological age score.</p>
+                </article>
+                <article class="panel sk-stage fx-mode-stage">
+                    <div class="between"><span class="sk-kicker" id="fxModeTitle"></span><button id="fxOscillate">Animate mode</button></div>
+                    <canvas id="fxModeScene" tabindex="0" aria-label="Magnified tangent mode. Drag or use arrow keys to rotate."></canvas>
+                    <label class="fx-time">Shape<input type="range" min="-100" max="100" id="fxShape" value="80"><output id="fxShapeValue"></output></label>
+                    <div class="mode-row" id="fxModeState" role="group" aria-label="Displayed mode and specimen">
+                        <button value="0">Reference</button><button value="1">Edited</button>
+                    </div>
+                    <p>Fixed grips. Gold vectors magnify the selected perturbation. Playback speed is illustrative, not a measured frequency.</p>
+                </article>
+            </div>
+            <div class="section-title"><h2>Human calibration</h2><button id="fxExportFit">Export fit</button></div>
+            <div class="fx-layout">
+                <article class="panel sk-box">
+                    <div class="between"><span class="sk-kicker">Forearm force &middot; 4 s ramp, 30 s hold</span><a href="https://doi.org/10.1098/rsos.231712" target="_blank" rel="noopener">Ammam et al. (2024)</a></div>
+                    <div class="fx-legend"><span>Training mean (8)</span><span>Fitted model</span><span>Held-out mean (4)</span></div>
+                    <svg class="data-plot" id="fxFit" role="img" aria-label="Measured and fitted forearm forces in newtons"></svg>
+                    <p>24 traces, two directions per person. Both directions stay together in the split. The fitted curve averages reference X and Y, without an anatomical axis match. This chart stays fixed when you edit the simulation.</p>
+                </article>
+                <article class="panel sk-box">
+                    <h2>What the force traces constrain</h2>
+                    <div id="fxCalibration"></div>
+                    <p>The model fits the combined response, not separate measurements of collagen or elastin. Recruitment and recoil share a coarse parameter search. Free recovery, spatial strain, damage and modes are predictions, not measured in these traces.</p>
+                    <p><a href="#model">Equations &amp; assumptions</a> &middot; <a href="#fatigue">Compare mass loss</a></p>
+                </article>
+            </div>
+            <p>Texture: <a href="https://doi.org/10.1038/s41598-019-47213-5" target="_blank" rel="noopener">Ueda et al. (2019), Movie 1</a> &middot; Cleared, already extended dermis. Force: <a href="https://doi.org/10.6084/m9.figshare.25886331" target="_blank" rel="noopener">Ammam et al., supplement 002</a> &middot; Both adapted under CC BY 4.0. Different studies, not matched specimens.</p>
+        </section>
         <section id="fatigue" class="sk" hidden>
             <div class="page-title">
                 <div><h1>Collagen fatigue &amp; repair</h1>
-                    <p>One human dermis scan. 20 simulated load cycles, four repair strategies, then 10 more cycles.</p></div>
+                    <p>One human dermis scan. 20 simulated load cycles, four repair strategies, then 10 more cycles. <a href="#flexibility">Test fixed-mass damage &rarr;</a></p></div>
                 <div class="sk-selects">
                     <label>Peak stretch<select id="ftLoad"><option value="15">15%</option><option value="25" selected>25%</option></select></label>
                     <label>Pull direction<select id="ftAxis"><option value="x">Image X</option><option value="y" selected>Image Y</option></select></label>
@@ -1374,6 +1484,11 @@
                 <p>For the bundle test we use the reported mean and standard error in the Results text accompanying Fig. 2. The paper's percentage wording is inconsistent with those means, so the display uses the numbers with units. The probe measures local resistance to indentation, while the tensile moduli describe stretching separate skin specimens. Do not convert one into the other.</p>
                 <h2>Depth scan &middot; a separate human specimen</h2>
                 <p><a href="https://doi.org/10.1038/s41598-019-47213-5" target="_blank" rel="noopener">Ueda et al. (2019)</a>, Supplementary Movie 1, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We reduced all 192 frames to 224 &times; 224 pixels each and stacked them in movie order. The volume uses the reported 633 &micro;m field width and assumes consecutive sections follow the study's 2 &micro;m acquisition interval. Absolute depth is unknown. The cyan and red displays approximate the authors' merged colors, not independent raw channels. The brightness threshold and opacity are display choices; this is not a segmentation or a model of fiber connections.</p>
+                <h2>Reversible flexibility &middot; gripped dermis</h2>
+                <p><a href="#flexibility">Mechanical aging &amp; flexibility</a> uses the Ueda volume with rigid translating end faces, traction-free sides and 576 connected elements. A normalized ground matrix, collagen springs with uniformly distributed slack, separate elastic-fiber springs without slack and a distortion penalty generate the reaction. The browser interpolates 3D equilibria at 2.5 percentage point intervals; it does not solve time-dependent motion at every node. The outer scan sections are warped by those nodal fields.</p>
+                <p>One conditioning history per axis applies 20 cycles at 20% extension. At release, each collagen direction accumulates twice the mean squared positive extension above 3%. This reduces load transmission, increases slack and adds a constraint on distortion, without removing collagen. The edits switch individual effects off at the same exposure. They are hypotheses, not measured fiber breaks or chemical links.</p>
+                <p>Two exponential memory branches filter the nonlinear elastic reaction. Prescribe displacement or invert this relation at the target force; unload to zero force over one second and allow free recovery. Residual strain at a finite rest is not permanent set. Energy loss is external work minus recoverable storage. The 12 lowest fixed-grip stiffness modes are computed at 10% extension; inverse stiffness weights give effective count (&sum;w)&sup2;/&sum;w&sup2;. These are neither relaxation times nor observed fluctuations.</p>
+                <p>Fit: <a href="https://doi.org/10.1098/rsos.231712" target="_blank" rel="noopener">Ammam et al. (2024)</a>, supplement 002, CC BY 4.0. Fit the mean ramp and hold of eight participants, test four others, both directions together. The 20 mm forearm test sets a force scale for the averaged response only. It does not calibrate a particular person, the scan's absolute stiffness or the biological damage law. The README lists the equations, parameters and numerical checks.</p>
                 <h2>Skin collagen &middot; added stretch</h2>
                 <p><a href="#fatigue">Fatigue and repair</a> uses the same mesh with 15% or 25% peak X or Y displacement and 0.25 elastic-fiber weight. Each load returns to zero added strain. At release, multiply each collagen direction&rsquo;s mass by exp(&minus;0.02 &times; mean[max(0, (fiber extension &minus; 0.05)/0.10)&sup2;]) over eight integration points. Re-solve force balance after each change. This assumed law removes mass preferentially from stretched families. Unloading is elastic with no permanent set; no biological timescale is inferred.</p>
                 <p>After 20 cycles restore each region&rsquo;s original total weight, normalized directional mixture, both or neither. Repeat 10 cycles. Direction shift is half the sum of absolute changes in normalized family fractions. Hotspots are elements whose mean axial strain strictly exceeds the applied strain times 1 plus the chosen relative margin. The cutoff is descriptive, not an injury threshold. These are not measured collagen quantities, segmented fibers, healing or participant outcomes.</p>
