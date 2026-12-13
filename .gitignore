@@ -2,6 +2,8 @@
 # volume atlas, README illustration and data extraction scripts.
 /sources/*
 !/sources/extract_*.py
+!/sources/solve_dermis.py
+!/sources/solve_fatigue.py
 !/sources/afm-*.png
 !/sources/inset-*.png
 !/sources/stain-*.png
@@ -9,6 +11,11 @@
 !/sources/qin-2014-fig1a.png
 !/sources/dermis-atlas.jpg
 !/sources/volume-preview.jpg
+!/sources/Sokol-01-r4-c7-detail.png
+!/sources/huang-g002.jpg
+!/sources/huang-g003.jpg
+!/sources/li-fig5.jpg
+!/sources/li-fig24.png
 /tests/*.png
 /tests/*.jpg
 *.csv

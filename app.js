@@ -554,35 +554,67 @@ $("experimentRun").onclick = experiment;
 const cohort = createCohortView(() => loadVolume().model);
 const tissue = createTissue();
 const collagen = createCollagenView();
-let stackView;
-$("export").onclick = () => {
-    const rows = page === "collagen" ? collagen.exportRows() : page === "sandbox" ? tissue.exportRows() : page === "longevity" ? cohort.exportRows()
-        : page === "experiments" ? trials : records;
+let stackView, matrixView, tensorView, fatigueView, pendingLoad;
+function getMatrixView() {
+    matrixView ??= createMatrixView(downloadRows, load => {
+        pendingLoad = load;
+        location.hash = "volume";
+    });
+    return matrixView;
+}
+const skinLab = createSkinLab(() => getMatrixView().snapshot());
+const calibration = createCalibrationView();
+function downloadRows(rows, name) {
     const keys = Object.keys(rows[0]);
     const csv = [keys.join(","), ...rows.map(row => keys.map(k => row[k]).join(","))].join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = page === "collagen" ? "rheos-collagen.csv" : page === "sandbox" ? "rheos-network-model.csv"
-        : page === "longevity" ? `rheos-longevity-${rows[0].population}-${rows[0].intervention}.csv`
-        : `rheos-${rows[0].dimensions}d-${page}-seed-${rows[0].seed}.csv`;
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+$("export").onclick = () => {
+    if (page === "fatigue") return downloadRows(fatigueView.exportRows(), "rheos-fatigue-history.csv");
+    if (page === "volume") return downloadRows(stackView.exportRows(), "rheos-dermal-texture.csv");
+    if (page === "calibration") return downloadRows(calibration.rows(), "rheos-wrinkle-calibration.csv");
+    if (skinLab.pages.includes(page)) return downloadRows(skinLab.exportRows(), `rheos-${page}.csv`);
+    if (page === "matrix") return downloadRows(matrixView.exportRows(), "rheos-matrix-model.csv");
+    if (page === "tensor") return downloadRows(tensorView.exportRows(), "rheos-3d-loads.csv");
+    const rows = page === "collagen" ? collagen.exportRows() : page === "sandbox" ? tissue.exportRows() : page === "longevity" ? cohort.exportRows()
+        : page === "experiments" ? trials : records;
+    downloadRows(rows, page === "collagen" ? "rheos-collagen.csv" : page === "sandbox" ? "rheos-network-model.csv"
+        : page === "longevity" ? `rheos-longevity-${rows[0].population}-${rows[0].intervention}.csv`
+        : `rheos-${rows[0].dimensions}d-${page}-seed-${rows[0].seed}.csv`);
 };
 
 function route() {
     const hash = location.hash.slice(1);
     cancelAnimationFrame(frame);
     const planarStart = new URLSearchParams(location.search).get("mode") === "2d";
-    page = ["collagen", "volume", "sandbox", "longevity", "simulator", "experiments", "model"].includes(hash) ? hash : planarStart ? "simulator" : "collagen";
+    const architecture = ["collagen", "volume", "fatigue", "matrix", "tensor"];
+    page = [...skinLab.pages, ...architecture, "calibration", "sandbox", "longevity", "simulator", "experiments", "model"].includes(hash) ? hash : planarStart ? "simulator" : "quality";
     for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== page;
-    for (const link of document.querySelectorAll("nav a")) {
-        if (link.hash === "#" + (page === "experiments" ? "simulator" : page)) link.setAttribute("aria-current", "page");
+    $("skArchitecture").hidden = !architecture.includes(page);
+    $("qualityNav").hidden = !["quality","calibration"].includes(page);
+    $("labNav").hidden = !["rejuvenation","fibers","fiberdata"].includes(page);
+    const parent = architecture.includes(page) ? "collagen" : page === "calibration" ? "quality"
+        : !$("labNav").hidden ? "rejuvenation" : page;
+    for (const link of document.querySelectorAll("nav a, #skArchitecture a, #qualityNav a, #labNav a")) {
+        const current = link.closest("nav") ? parent : page;
+        if (link.hash === "#" + current) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
     }
-    $("export").hidden = page === "model" || page === "volume";
+    $("export").hidden = page === "model";
     $("export").disabled = page === "experiments" && $("experimentRun").disabled;
-    $("export").title = page === "collagen" ? "Export measured, digitized and modeled collagen data"
+    $("export").title = page === "calibration" ? "Export the selected analysis and input settings"
+        : skinLab.pages.includes(page) ? "Export the current reference or model results"
+        : page === "collagen" ? "Export measured, digitized and modeled collagen data"
+        : page === "volume" ? "Export the selected region's 16 depth bands and modeled stretch"
+        : page === "fatigue" ? "Export the shared history and all four repair trajectories"
+        : page === "matrix" ? "Export both model trajectories and placement sensitivity"
+        : page === "tensor" ? "Export the current deformation, strain and stress tensors for all three states"
         : page === "sandbox" ? "Export tissue history, swap results and injury comparison"
         : page === "longevity" ? "Export age-specific survival and recovery results"
         : page === "experiments" ? "Export trial results" : "Export live simulation history";
@@ -593,12 +625,32 @@ function route() {
     }
     $("modelSize").textContent = fluidPage ? `Dimensionless model \u00b7 ${model.M} real modes`
         : page === "sandbox" ? "Simulated network \u00b7 72 nodes" : page === "longevity" ? "U.S. period life tables \u00b7 2023" : "";
-    $("labName").textContent = fluidPage ? "Active fluid simulator" : page === "sandbox" ? "Hypothetical network"
+    $("labName").textContent = skinLab.pages.includes(page) || page === "calibration" ? $(page).querySelector("h1").textContent
+        : fluidPage ? "Active fluid simulator" : page === "sandbox" ? "Hypothetical network"
+        : page === "matrix" ? "Cross-study matrix experiment"
+        : page === "tensor" ? "3D loading model"
+        : page === "fatigue" ? "Fatigue and repair"
         : page === "collagen" ? "Human collagen" : page === "volume" ? "Dermal microscopy" : "Aging and longevity";
     if (page !== "collagen") collagen.pause();
+    skinLab.show(page);
+    if (page === "calibration") calibration.show();
+    if (page === "matrix") getMatrixView().show();
+    else matrixView?.pause();
+    if (page === "tensor") {
+        tensorView ??= createTensorView();
+        tensorView.show(getMatrixView().snapshot());
+    } else tensorView?.hide();
+    if (page === "fatigue") {
+        fatigueView ??= createFatigueView(downloadRows,load=>{
+            pendingLoad = load;
+            location.hash = "volume";
+        });
+        fatigueView.show();
+    } else fatigueView?.pause();
     if (page === "volume") {
-        stackView ??= createDermalVolume();
-        stackView.show();
+        stackView ??= createDermalVolume(downloadRows);
+        stackView.show(pendingLoad);
+        pendingLoad = null;
     } else stackView?.hide();
     if (page !== "sandbox") tissue.pause();
     if (page === "longevity") cohort.redraw();

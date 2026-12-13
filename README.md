@@ -1,6 +1,6 @@
-# Rheos: human collagen, mechanics and aging
+# Rheos: skin quality, mechanics and aging
 
-Explore human skin microscopy, scan through a volume of the reticular dermis, and test how well a uniform stretch predicts fiber alignment. The population, synthetic network and fluid experiments are separate. This is not a lifespan predictor.
+Compare human skin measurements, inspect the matrix and simulate how skin deforms and recovers. Rheos is an offline research and teaching tool, not a validated skin-quality score, treatment recommendation or lifespan predictor. The population, synthetic network and fluid experiments are separate.
 
 ![Rheos showing the collagen and elastic fiber signals in the same dermal volume, with one optical section on the right](sources/volume-preview.jpg)
 
@@ -10,7 +10,172 @@ Explore human skin microscopy, scan through a volume of the reticular dermis, an
 
 Download [index.html](index.html) using GitHub's **Download raw file** button, then open the downloaded file in a browser. This single file includes the microscopy atlas, figures, solver, controls, styles and fonts. No installation, build, server, network access or account is needed to run it. The simulation resets on reload.
 
-**Collagen** opens first. The images come from published human skin studies. No random graph, age slider or lifespan equation generates the collagen observations.
+**Skin quality** opens first. There are six primary tabs:
+
+| Tab | What to try |
+| --- | --- |
+| Skin quality (`#quality`) | Compare five age bands or open [Wrinkle calibration](index.html#calibration) to test matched human measurements against age alone. |
+| Living skin (`#living`) | Drag the six-layer schematic, separate the layers, select one and change its illustrated thickness. |
+| Matrix architecture (`#collagen`) | Switch between AFM and tensile data, volumetric dermis (`#volume`), spatial cells and matrix rescue (`#matrix`) and finite deformation (`#tensor`). |
+| Mechanical resilience (`#resilience`) | Hold stress or strain, then unload. Scrub the history, inspect hysteresis and switch off softening. |
+| Facial expressions (`#expressions`) | Select a participant and pose. Compare the measured strain field to modeled wrinkle relief, and play the release. |
+| Rejuvenation lab (`#rejuvenation`) | Compare six restoration scenarios or test [collagen quantity vs quality](index.html#fibers) at fixed density, equal load or matched stiffness. |
+
+**Set baseline** edits the shared model inputs. Scenario, loading protocol, pose and baseline persist while navigating, not on reload. The atlas only selects reference data. Changing an age or site never modifies the modeled tissue. **Export CSV** saves the current tab's data. The footer retains Methods and the separate sandbox, survival and fluid labs.
+
+## Skin quality references
+
+`sources/extract_skin.py` transcribes the three CC BY 4.0 supplementary Table 1 files by Alena Roessle and Martina Kerscher (2025):
+
+* [Skin firmness](https://doi.org/10.1111/jocd.16773), PMC11712028. Corneometer CM 825 surface hydration and Cutometer MPA 580 R0-R9, 2 mm aperture, 450 mbar, five cycles of 2 s suction and 2 s relaxation. The four R ratios are fractions; displacements are mm. R7 = immediate retraction / peak distension, R2 = total retraction / peak distension.
+* [Surface evenness](https://doi.org/10.1111/jocd.70383), PMC12374563. Visioscan SELS indices SEr, SEsc, SEsm and SEw. These are instrument indices, not AFM roughness, absolute wrinkle depths or counts.
+* [Skin glow](https://doi.org/10.1111/jocd.70373), PMC12374564. Melanin, erythema and corrected gloss indices. A single optical reading is not a measure of spatial color uniformity, perceived radiance or health.
+
+There are **450 aggregate entries**: 18 measures x five sites x five age bands. The browser uses `values[age][site] = [n, mean, SD, optional Q1, median, Q3]`. We normalize decimal separators and keep the reported precision numerically. Missing quartiles remain blank in exports. The skin-quality CSV contains all 90 entries for the selected site. Bars show one SD, not confidence intervals or estimated normal distributions. The studies cover women aged 20-69 with Fitzpatrick types I-IV in Hamburg. The first two report 60 per age band; the optical sample sizes vary by instrument and group. The studies may share participants. Do not add their sample sizes, infer correlations across tables or use these cross-sectional summaries as aging trajectories. They do not calibrate the simulator.
+
+## Wrinkle calibration
+
+`#calibration` separates measurements paired **within a person** from the hypothetical cheek-fold model. No accessible participant file located here measures collagen fiber architecture, elastic fiber integrity, hydration and wrinkles together. Instead, each analysis uses only the variables measured together in one study. Do not add study sizes or combine coefficients across cohorts, sites, instruments or outcomes. These are cross-sectional associations, not treatment effects. The calibration page has independent inputs and never changes the simulated tissue.
+
+### Matrix and roughness
+
+[Fan, Wang & Ling, Cosmetics 13:4](https://doi.org/10.3390/cosmetics13010004), CC BY 4.0, Figure 1a. The article describes the correlation analysis for 60 women aged 30-55, not just the 30 selected for extreme-group comparisons. We use the three simultaneous predictors SAAID (SHG versus autofluorescence contrast, not fiber geometry), Cutometer Q3 (biological elasticity, not an elastin assay) and Corneometer CM 825 hydration. The measurements cross sites: cheek hydration and elasticity, eye-corner FOITS roughness; the precise SAAID site is unclear. Rz and Ra are different surface metrics, neither is wrinkle count or expression-induced fold area.
+
+* Recover approximate Spearman correlations from the [original figure](https://mdpi-res.com/d_attachment/cosmetics/cosmetics-13-00004/article_deploy/html/images/cosmetics-13-00004-g001.png) by matching median cell RGB to the printed color ramp. Four separately annotated correlations (.368, .277, .333 and .303) agree within .004. We cannot check individual ranks, outliers, pairwise missingness or age adjustment. The paper's hydration scatterplots also appear to have a lower maximum than the high-hydration group's reported mean; we do not infer raw hydration units from them.
+* For predictor rank correlation matrix `R` and correlations `r` with each outcome, solve `b = inverse(R) r`, `R2 = b' r`. This equals OLS on standardized ranks if all correlations use the same people. The sliders use rank SDs. The fit explains about 14% of Rz and 17% of Ra rank variance **in sample**. Approximate slope intervals use `t(56) * sqrt(diag(inverse(R)) (1-R2)/56)`, assuming a common n=60 and ordinary regression errors. They are not rank-bootstrap intervals and ignore digitization uncertainty. The separate sensitivity check perturbs each of six off-diagonal correlations by +/-0.01 in all 64 corner combinations. It is not a confidence interval.
+* [Yang et al., Tables 3-5](https://doi.org/10.1111/jocd.70354), CC BY 4.0: 65 women, all measurements at the outer eye. Recover partial rank correlation as `(r_xy - r_xa r_ya) / sqrt((1-r_xa^2)(1-r_ya^2))` where `a` denotes age. At 3 mm, Dermal Torque Meter Ur versus PRIMOS Rz changes from -0.336 to +0.062; at 0.5 mm, moisture versus Rz changes from -0.091 to +0.011. This checks confounding in a different cohort, not an adjustment to Fan's coefficients.
+
+### Clinical grading
+
+[Zhang et al.](https://doi.org/10.1007/s13555-026-01931-7), Table 2 and [supplement, Table 3](https://media.springernature.com/original/springer-static/esm/art%3A10.1007%2Fs13555-026-01931-7/MediaObjects/13555_2026_1931_MOESM1_ESM.pdf), CC BY-NC 4.0. In 547 Chinese women aged 18-65 the same visit included two-photon microscopy, ultrasound, corneometry, Cutometer R2 and clinical grading. We reproduce the published eye-corner fits, **not** an independent refit. Together the first two components account for 48.5% of structural variation, not 48.5% of wrinkle variation. Use the study's component-score units:
+
+```text
+Crow's feet grade (0-6) = 2.875 - 0.036 PC1 + 0.730 PC2   R2 = 0.144
+Hydration (AU)          = 63.04 + 0.154 PC1 - 1.277 PC2   R2 = 0.011
+Cutometer R2            = 0.631 - 0.002 PC1 - 0.025 PC2   R2 = 0.051
+```
+
+We follow the supplement's multiple linear regression description and numeric rows rather than the inconsistent "logistic" caption or narrative sign for wrinkle grading. PC1 reflects echogenicity; PC2 includes increased AF and lower SHG and SAAID. We use the first two loadings per variable to display only the corresponding part of standardized optical variation. These are not recovered subject measurements or a way to infer scores from microscopy alone. Hydration and wrinkle grade are separate outcomes, not predictors of each other. No age term or out-of-sample test is available.
+
+Two independent structural checks: [FANCL, September 2021, Figure 3](https://www.fancl.jp/laboratory/pdf/20210929_shiwabuinoerasuchin.pdf) reports r=0.43 between elastic fiber quality and eye-corner replica score, with both scales oriented toward healthier skin (35 women, company research release). [Kondo et al.](https://doi.org/10.1111/ics.13021) describe fiber morphology and R7; do not assume an independent replication. [Yamazaki et al.](https://doi.org/10.1111/srt.12960) report a standardized coefficient of -0.860 for birefringence at 107.1 micrometers and replica wrinkle depth in a stepwise three-variable OCT model (21 women, in-sample R2=0.649). These small studies are context, not inputs to either equation.
+
+### Prediction versus age
+
+[Nanzadsuren et al., PLOS ONE, Mongolia](https://doi.org/10.1371/journal.pone.0249506), [S2 workbook](https://doi.org/10.1371/journal.pone.0249506.s002), CC BY 4.0. Start with 2,731 rows. Require nonmissing `Skin aging grades` to reproduce the authors' 2,720 completers, verify all 25 eye-wrinkle counts against Table 3, remove 35 exact duplicate rows, exclude two absent wrinkle categories and two U-zone readings outside the device's stated 1-45% range (0.1 and 229). This leaves 2,681 records aged 18-87; no stable participant ID is published to rule out further duplication. No skin-aging grade enters the fit.
+
+* Outcome: `Wrinkle_cat` 4-5 (large/very large eye wrinkle on photographs, 1,376 records) vs 1-3. We do not convert the workbook's raw width field to millimeters. U-zone moisture is from temples/cheeks, not the eye. `Elasticity_cat` uses the workbook categories 1=high, 2=medium, 3=low; the measurement protocol is insufficiently documented to interpret it as Cutometer recoil or elastic fiber integrity.
+* Fit binomial logistic models with `a = (age-45)/10`, `a^2`, optionally `h = (U-zone moisture-15)/10`, and/or two category indicators relative to high elasticity. Exploratory interactions add products of `a` with each additional term after inspecting age dependence. Sliders display full-data model means with approximate 95% HC0 sandwich intervals on the logit scale. These assume independent records, not cluster-robust population inference. Rare input combinations can extrapolate. A separate sensitivity model adds region, gender, sun exposure time and tobacco, dropping two records with missing tobacco status (n=2,679).
+* Hold out each of five regions in turn. Pool predictions from the five excluded regions to compute mean squared probability error (Brier), ROC AUC and observed fractions in 0.1-wide prediction bands. Age alone: Brier 0.1996, AUC 0.754. Adding elasticity and moisture: 0.1984 and 0.759, with worse Brier error in two regions. The interaction variant is exploratory, not confirmation on an untouched test cohort. The large disagreement in the lowest probability bin is a warning against individual use.
+* Independent checks: [Myers et al.](https://doi.org/10.3389/fragi.2023.1304705), studies [11](https://www.ebi.ac.uk/ena/browser/view/PRJEB71520) and [14](https://www.ebi.ac.uk/ena/browser/view/PRJEB71684). Only clinical metadata are used. Verify accessions against each project, then group on `host_subject_id` within study and require agreement on age, cheek corneometry and crow's feet grade. China: 200 people, full-face grade. France: 58 bilateral records collapse to 29 people, left-side grade and moisture. Age-partial Spearman r is -0.069 and -0.033 respectively; percentile intervals resample people 2,000 times, recomputing ranks. Both intervals include zero. These are not external validation of the Mongolian endpoint.
+
+### Fitting a direct matched cohort
+
+Use **Fit matched CSV** for a compatible de-identified study. The header must be exactly:
+
+```csv
+participant,site,visit,age,collagen,elastin,hydration,wrinkle
+```
+
+Use plain unquoted fields, one unique pseudonym per row, a single site and visit label, age in years, quantitative collagen organization, elastic fiber integrity, hydration and a continuous wrinkle endpoint. Use consistent units, positive direction for better organization/integrity and higher values for more severe wrinkling. Verify measurement identity and common acquisition conditions before import. No automatic joining, imputation or cross-study conversion. The browser rejects duplicate IDs, incomplete rows and singular fits. Seven is a numerical minimum, not an adequate sample-size recommendation.
+
+We use standardized OLS with an intercept, reorthogonalized QR, approximate normal 95% HC3 intervals and leave-one-person-out RMSE in original outcome units via `e_i/(1-h_ii)`. Compare age only with age plus all three inputs. Standardization is an affine change of basis with an intercept; the deleted predictions in original units are unchanged. No transformations or tuning are selected by validation error. This model only adjusts for linear age; site, sun exposure and other confounding remain the study designer's responsibility. The app processes the file in memory, retains aggregate results only and exports no participant identifiers. Clear fit or reload to discard the estimates.
+
+To regenerate the built-in aggregate data, run `python sources/extract_calibration.py` with NumPy, SciPy, pandas, openpyxl, statsmodels, Pillow, requests, Beautiful Soup and lxml, then `node build.js`. Downloads are cached under ignored `sources/` files. No raw survey or participant metadata are embedded. Run `node --test` to check the source counts, held-out metrics and independent numerical comparisons.
+
+## Collagen quantity vs quality
+
+Open `#fibers` under Rejuvenation lab. This is a **hypothesis test inside a model**, not an estimate of rejuvenation efficacy. Four arms cross two amounts with two architectural profiles at fixed tissue volume. Select a network to inspect it in Living skin, Mechanical resilience and Facial expressions. The original six scenarios use their own collagen support score, not the fiber model's density. Returning to either lab reselects its last arm. Both labs share baseline elastin, hydration, cell capacity, step count, cyclic protocol, participant and pose. **Reset experiment** resets the fiber comparison, not these shared settings.
+
+* **Quantity only** increases density without altering the profile. **Architecture only** changes the profile without adding collagen. **Both** applies exactly the same two edits. The starting density is S22's reported 0.61 and the initial comparison uses the highest reported study density, 0.70. These imaging fractions are model proxies for quantity, not grams of collagen. The shaded band spans 0.33-0.70 in the [24 thigh specimens, Table S1](https://doi.org/10.1007/s10237-023-01813-3). The two simulated curves are not regressions or confidence intervals.
+* **No change** copies the original profile. With zero added density all four outcomes must coincide. **Reconnect only** subtracts ten percentage points of initial fragmentation (floor zero). **Match stiffness** solves for the original network density at which its normalized stress matches the architecture-only arm at 15% extension along the chosen direction. At fixed strain stress is affine in density, so this is an exact inversion, not a search over the plotted grid. Matching is unavailable when it would require lowering the original density or exceeding 100%. Equal elastic stress here does not imply equal hysteresis or recovery.
+* **Repair mix** changes several assumed properties at once; its magnitude is a chosen scenario, not an equal-cost comparison. Try **Align only**, then rotate the pull by 90 degrees to see why one orientation need not be beneficial for every load. **High crosslinks** increases the link index to one. Disable **Assume crosslinks slow recovery** to isolate elastic stiffening from the assumed effects on transient modulus, relaxation time and fatigue.
+* The separate measured table groups whole specimens by the *reported* two-decimal density, not by donor or treatment. For example, S11, S12 and S17 share D=0.48 but have E2 of 30.11, 13.03 and 10.91 MPa. They also differ in other respects; neither this comparison nor the model isolates causation in real skin. The measured 3D orientation index is not the alignment slider.
+
+### Tracing the simulated difference
+
+**Play load** moves all four schematics through the same protocol. The scrubber follows the sampled probe rows, including both sides of instantaneous load changes; playback follows model time, compressed to at most 18 seconds. Current strain (creep) or normalized stress (relaxation) appears below each network. The large number is the selected endpoint and does not change as time is scrubbed. Each drawing stretches along the test axis; connected fibers straighten and brighten with the recruitment fraction computed from the projected instantaneous strain. This is a visualization of the assumed response, not tracked tissue or a separate numerical solution for each fiber.
+
+**What drives the change?** compares the edited and original architectures at the same starting density. "Alone" changes only one input. "Contribution" averages its marginal change over every order of editing the changed inputs (exact Shapley allocation). For `n` changed inputs, each subset of `k` other edits has weight `k! (n-k-1)! / n!`. The implementation evaluates at most 64 profiles, not 720 separate sequences. Contributions add to the architecture-only contrast before rounding. The isolated effects need not add up because of interactions. These are deterministic sensitivities of these equations, not causal effects or statistical importance estimates. The quantity-only contrast stays separate. **Density sweep** retains the original two-profile comparison.
+
+For example, in the initial five-cycle test the architecture changes increase recovery by 7.56 percentage points. Reducing the crosslink index from 70% to 40% contributes 2.36 points, and reducing mean crimp strain from 8.5% to 5.5% contributes 2.00 points. The size and even direction of an effect depend on the operating point and assumptions. Repeat with crosslink drag off. The architecture-only CSV row includes each contribution and isolated effect in the selected metric's units.
+
+### Human specimen test
+
+The [human specimen test](index.html#fiberdata) uses the 24 rows of Zhou et al., Supplementary Table S1. This is an exploratory prediction comparison, **not** validation of the dynamic simulation. It does not reuse the angular template, sliders or cheek data. Outcomes are the linear-region tensile modulus E2 and maximum measured stress in MPa. These and the chosen predictors are complete; the three missing E1 measurements are neither used nor imputed. Maximum stress depends on the test interval and is not necessarily failure stress.
+
+For each specimen compare two ordinary least squares models with intercepts: collagen density alone versus density plus fiber thickness, 3D orientation index and main angle in degrees. Optionally include age in both. Separately show age alone and the training-set mean. No feature tuning or model selection is performed. `Calibration.tensile` uses the existing QR solver: `prediction_i = y_i - residual_i/(1 - leverage_i)` equals refitting without specimen `i`. Standardization with an intercept is a change of basis, not fitted regularization. Tests compare against explicit scikit-learn refits and perturb one held-out outcome to check independence.
+
+| Outcome | Include age in both | Base MAE | With architecture MAE | Cases improved |
+|---|---|---:|---:|---:|
+| E2 | No | 7.24 | 6.82 | 12/24 |
+| E2 | Yes | 5.48 | 5.44 | 13/24 |
+| Maximum stress | No | 1.37 | 1.53 | 11/24 |
+| Maximum stress | Yes | 1.18 | 1.42 | 9/24 |
+
+MAE is mean absolute error and RMSE is root mean squared error, both in MPa. Positive gain means lower absolute error with architecture. For sensitivity, remove each specimen and rerun leave-one-out on the remaining 23 (22 training rows per fit). For E2 without age the gain spans -0.14 to +1.27 MPa. This range is not a confidence interval. Age alone has E2 MAE 5.30 MPa. The small, older, single-study sample and correlated predictors preclude claiming that architecture generally beats quantity. These are specimen-level splits, not independent cohort tests. The CSV exports observed inputs and outcomes, four held-out predictions, individual gains and omission checks. The reported-density table is now on this page.
+
+### Fiber law and surface proxies
+
+`fibers.js` uses the 36 normalized angular weights of the digitized S22 **10% stretch** distribution as a reference shape, not as unloaded cheek anatomy. There is no subject match between S22 and the [Rupani cheek meshes](https://doi.org/10.5281/zenodo.13939433). The drawn fibers are deterministic illustrations; mechanics integrate the weighted bins, not the canvas. Amount, quality and time are independently configurable. The other constants below are dimensionless assumptions except for the illustrative time and wavelength scales.
+
+```text
+D = density, A = alignment, F = initial fragmentation, L = crosslink index
+c = mean slack strain, r = turnover rate per step, U = collagen-elastin coupling
+E = elastic integrity, H = hydration, B = cell capacity, N = turnover steps
+broken = F exp(-r B N)                M = D (1 - broken)
+transfer = E U M                      ground = 0.15 + 0.2 (1-H) + 0.55 E + 0.48 transfer
+theta' = atan2((1 - 0.95 A) sin(theta), cos(theta))
+p = cos(theta' - pull angle)^2        x = strain p
+t = min(1, x/(2c))                   [at c=0 use 1 for x>0 and 0 otherwise]
+stress = ground strain + 4 M (0.55 + 1.3 L) sum_i w_i p_i t_i (x_i - c t_i)
+```
+
+Replacement removes and deposits the same amount. It is assumed to reconnect broken segments, not to create more mass. Integrating a tension-only spring with slack uniform on `[0,2c]` gives the factor `t(x-ct)`. Taut fraction is `sum w_i t_i` among connected orientations. The equilibrium pull is a small-strain projection, not the separate finite-strain tensor solver. In creep solve for equilibrium strain by bisection; in relaxation use imposed strain. Freeze the secant `K = stress/strain` at that point for the cyclic standard linear solid below. No nonlinear updating inside a cycle is implied.
+
+```text
+T = M L^2 if crosslink drag is on, otherwise 0
+G = 0.35 + 0.65 (1-E) + 0.18 (1-H) + 0.85 T + 0.28 D broken
+tau = 0.36 + 1.2 (1-H) + 0.85 (1-E) + 2 T
+wear = 0.025 (1-0.45 B) (1-0.55 M) + 0.012 T
+```
+
+The sag proxy is equilibrium Y strain under normalized stress 0.04, not a prediction of gravitational displacement. The surface uses `Ks = sqrt(Kx Ky)` with both secants taken at 15% strain. This fixed biaxial summary replaces `K` for expression release; `(Ks - ground + 0.48 transfer)/0.75` replaces `C` in the fold threshold below. Rotating the probe does not rotate the cheek. For local amplitude/wavelength `a_i` at the held pose and assumed wavelength `lambda=8 mm`, the mean peak-to-trough depth is `2 lambda mean(a)` and RMS texture is `lambda sqrt(mean(a^2)/2)` assuming sinusoidal folds. Both means use full rest-area weights, including zeros. They are neither adjacent-surface profilometry nor measured resting wrinkles. Changing the assumed wavelength would scale both heights proportionally.
+
+`Export CSV` on the comparison saves one row per arm with source identifiers, parameters, effective mechanics, last-cycle outcomes and surface proxies. Fractions use 0-1 rather than display percentages, angles are degrees, time is in seconds and stress is normalized. Run `node --test` for null contrasts, mass balance, crimp, directional response, coupling, matched stiffness, drag sensitivity and energy accounting.
+
+## Tissue scenarios and recovery
+
+`skin.js` uses four independent **assumed fractions**, initially collagen support C = 0.58, elastic integrity E = 0.47, surface hydration H = 0.55 and cell capacity B = 0.58. A dose d changes an input x to `x + d (1 - x)`. The lab applies a single dose to one input, to all four together or to none. All arms then get the same number of remodeling steps (default 12; no calendar units). Each step updates C by `0.055 B (0.4 + 0.6 C) (1 - C) - 0.018 C`. Thus an untreated control can change, and zero dose preserves the untreated result. The optional one-way matrix snapshot uses the displayed arm's normalized mechanical support and synthesis output as baseline C and B (capped at one). This is a hypothetical translation between two models, not an observed cell property. No transcript counts or microscopy are changed.
+
+The living skin drawing uses projected textured slabs for stratum corneum, viable epidermis, junction, papillary and reticular dermis, and hypodermis. Textures are procedural; selected thickness, separation and camera changes are for inspection, not a calibrated layered finite-element solve. The `#volume` scan remains separate. The living-skin CSV records the four tissue parameters and six illustrative thickness multipliers.
+
+The mechanical probe is a one-dimensional standard linear solid, not an extension of the 3D hyperelastic solver or a suction-device simulation. For strain `e`, normalized stress `s` and internal strain `q`:
+
+```text
+K = 0.15 + 0.55 C + 0.70 E + 0.20 (1-H)
+G = 0.35 + 0.65 (1-E) + 0.18 (1-H)
+tau = 0.36 + 1.2 (1-H) + 0.85 (1-E)    [illustrative seconds]
+s = K e + G (e-q)                      dq/dt = (e-q)/tau
+stored energy = (K e^2 + G (e-q)^2)/2
+viscous loss rate = G tau (dq/dt)^2
+```
+
+During each hold, q approaches the imposed strain with time constant tau, or imposed stress divided by K with time constant `tau (K+G)/K`. A stress-free interval follows each hold with the latter time constant. We integrate the exponential and its squared derivative analytically. Instantaneous jumps have duplicate timestamps but continuous q. Recovered fraction is `1 - residual strain / peak strain`, referenced to the original unloaded geometry. First and last cycles are shown separately. With fatigue enabled both moduli decrease after each recovery, except after the last, by the fraction `min(0.045, 0.025 (1 - 0.55 C - 0.45 B) (peak strain / 0.2)^2)`. The energy lost to this softening is tracked separately. The stress and energy scales are arbitrary. A finite trace can end with stored energy; the path need not close. No permanent plasticity, month-scale repair, or biological time constants have been fitted. The linear law should not be extrapolated to large strains. Compare [Langton et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC6851988/) for experimental motivation, not parameter estimates.
+
+## Cheek meshes and wrinkle hypothesis
+
+The [Rupani, Cleland & Saal dataset](https://doi.org/10.5281/zenodo.13939433) and [study](https://doi.org/10.1098/rsif.2024.0794) supply the **processed human deformation fields**. Adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All 16 combinations of pp01, pp03, pp04 and pp0B with smile, open, pout and puff are included. These are four people, not 16 people or thousands of independent observations.
+
+* Source: `face/<pose>/<participant>/DIC3DPPresults.mat`. Use rest and pose from `Rupani_Data_Overview.xlsx` (trials 1 and 5 in numeric image order). Two arrays store images out of numeric order: for pp0B smile we interpret trial 5 as image 13 (MAT slot 3) and for pp0B pout as image 10 (slot 2). In both cases stored slot 5 instead names a baseline image. This ordering is our interpretation, not a confirmed author correction. The UI and CSV identify the frame and one-based slot.
+* Use `Points3D_ARBM`, `Faces` and `Deform_ARBM` after rigid-motion removal. Drop triangles with nonfinite endpoints or principal strains; 72,380 of 74,052 remain. Retain extreme values, including possible tracking artifacts, in the data. Display colors saturate at +/-0.20. Triangle medians are unweighted. The extractor independently checks that the eigenvalues of the deformed metric relative to the reference metric equal `1 + 2 E` for the two recorded Green-Lagrange strains. Store coordinates relative to the rest centroid to 0.0001 mm and strains to six decimals. CSV triangle IDs are one-based source rows.
+* The recorded field is fixed at the pose. Animate vertex positions between the two surfaces with a half-cosine ramp over one second, hold one second, then use the solid's residual fraction during free recovery, smoothing the elastic jump over 250 ms. This timing is **not** from a video. The local compression proxy is `max(0, 1 - sqrt(1 + 2 Emin))` times the current pose fraction. Above `0.012 + 0.045 H + 0.02 C`, the modeled amplitude/wavelength is `sqrt(excess compression) / pi`, motivated by shallow sinusoidal arc length. Fold area is the fraction of the original tracked area above threshold. The lab compares peak area for the selected participant, not a prediction of clinical wrinkle severity.
+* To illustrate relief, deterministic overlapping cosine patches follow the recorded local minor strain directions, using an assumed 8 mm wavelength, Gaussian blending and exaggerated depth. The stored `wave` channel is synthetic. Nothing in the files measures folds, skin age, actual recoil, a lifetime of expressions or treatment response. [Hara et al.](https://doi.org/10.1111/ics.12349) motivates a hydration-dependent hypothesis; their eye-corner experiment is not a cheek calibration.
+
+To regenerate `skin-data.js`, use Python with NumPy, SciPy, openpyxl and requests: `python sources/extract_skin.py`. It caches the DOCX and spreadsheet files, ZIP directory tail and 16 MAT entries locally under `sources/`, checks the spreadsheet hash and ZIP entry CRCs and requests only the required ranges of the 2.92 GB archive. Run `node build.js` afterward. Regeneration needs network access on the first run; opening the built page does not.
+
+## Matrix architecture
+
+The images come from published human skin studies. No random graph, age slider or lifespan equation generates the collagen observations.
 
 1. Switch between **Fibrils**, **Detail** and **Bundles** to compare two different hip-skin donors, aged 28 and 82. Change the dermal layer to compare roughness distributions; the images do not change with that control.
 2. Compare the local indentation measurements with the tensile measurements below. A bundle can resist indentation more strongly even if a whole specimen is easier to stretch. These studies used different donors, sites, preparations and loading methods.
@@ -18,13 +183,99 @@ Download [index.html](index.html) using GitHub's **Download raw file** button, t
 4. Choose one of 24 samples by donor age and tensile modulus, or use its sample ID in the menu. Move the strain slider to compare modeled stress with the observed midpoint and maximum. The published table lacks the initial modulus for three samples; those have no synthetic curve.
 5. **Export CSV** includes study DOIs, measurement source, units in column names, digitized values, width assumption, predictions and a stress curve for the selected specimen when available. Strains and signal fractions are on a 0-1 scale. Missing data are blank.
 
-## 3D volume
+## Skin collagen in 3D
 
-Select **3D volume** (`#volume`). Drag to orbit, scroll to zoom, or focus the canvas and use the arrow keys, `+`, `-` and `Home`. The channel menu switches between collagen, elastic fibers and both signals. **Scan depth** advances the cut plane. Drag the depth slider or step one section at a time and select the preview to enlarge it. **Orbit** turns the volume automatically. WebGL 2 is used for volume rendering; when unavailable, all 192 sections remain browsable in 2D.
+Select **Matrix architecture > 3D dermis** (`#volume`). Drag to orbit, scroll to zoom, or focus the canvas and use the arrow keys, `+`, `-` and `Home`. The channel menu switches between collagen, elastic fibers and both signals. **Scan depth** advances the cut plane. Drag the depth slider or step one section at a time and select the preview to enlarge it. **Orbit** turns the volume automatically. WebGL 2 is used for volume rendering; when unavailable, all 192 sections remain browsable in 2D.
+
+**Play stretch** or set 0-30% added strain along image X or Y. Zero is the already extended scan. For added strain `e`, the pull dimension scales by `1 + e` and the other two by `1 / sqrt(1 + e)`. This hypothetical uniform deformation preserves volume. The dashed reference box and **View original** let you compare geometry at the same cut and camera angle. The small preview never stretches. No S22 stiffness, donor age or treatment effect is transferred to this specimen.
+
+The alignment bars describe the selected section only. We estimate local texture tangents perpendicular to central differences of the cyan signal, excluding the outer border and a narrow strip around each mosaic seam. We bin directions into 1-degree intervals weighted by squared gradient magnitude. We compare the share within 30 degrees of the chosen axis before and after transforming the directions, retaining the original weights. This is a texture proxy, not a count of individual fibers, the published 3D orientation index or a direct measurement under new loads.
+
+### Simultaneous comparison and linked cuts
+
+The viewer opens at 15% added X stretch, section 30, **Uniform** on the left and **Image-based** on the right. **Compare with** switches the left pane to the original scan. **Strain grid** toggles the projected color map without changing the motion. Select **Uniform** to use the previous 0.1 percentage point controls. **Reset** returns to the unloaded scan and uniform controls. A handoff from the matrix experiment also uses uniform mode so arbitrary input strains are not silently rounded. At zero added strain the comparison button offers **Compare +15%** as a starting example. Both panes share the same image texture, magnification, rotation, threshold and material section. The section channel menu filters displayed colors without modifying the original preview or the material model.
+
+In **Follow one patch through depth**, choose a square in XY to mark its position on the main cut plane and sample the XZ and YZ views through the patch center. The side views come from rows or columns of all 192 frames, from first to last down the display. Click either side view or use its arrow keys to select a location and depth. **Whole field** recenters the side cuts and pools the statistics. The two axes are in image coordinates, not anatomical directions. Orthogonal images and depth coordinates always refer to the original atlas, even during extra stretch.
+
+### Paired directional texture
+
+`sources/extract_texture.py` reads the checked-in atlas, verifies its SHA-256 and creates `texture-data.js`. The two display proxies are analyzed separately at voxel spacings `(2, 633/224, 633/224)` micrometers in ZYX order. Gaussian smoothing (2.5 micrometers) precedes spatial derivatives. Average the outer products of these gradients with a 6-micrometer Gaussian. Exclude the outer three XY pixels and pixels within three of the two mosaic joins in either direction from the gradient products and summaries. Filters use neighboring sections across band boundaries. At each point the least-eigenvalue eigenvector estimates an undirected tangent; the gap between the two smallest eigenvalues weights directional evidence. All voxels with nonzero weight contribute. This is separate from the lower-resolution, collagen-only template used by the tensor-loading model.
+
+- The 6 x 6 patches use rounded pixel boundaries; 16 bands of 12 consecutive sections yield 576 spatial summaries, **not** 576 independent specimens. The 3D alignment measure integrates an acute-angle histogram (2-degree bins, normalized and rounded to 1/100000 then renormalized) within a 30-degree cone about X or Y. For model stretches `a` along the pull and `b` transverse to it, integrate up to `atan(tan(30 degrees) a/b)` in the original coordinates, interpolating within a bin. The 2D section bars and 3D band numbers need not agree.
+- For unit texture directions `u` and `v`, weight each matched position by the geometric mean of the two eigenvalue gaps. The **same-position** statistic is the weighted mean of `(u dot v)^2`. It is invariant to reversing either direction. The **independent** reference is `trace(E[uu^T] E[vv^T])`, exactly the expectation of the same score when positions are drawn independently with replacement from the same patch and band, using the same normalized weights. No random seed is needed. This retains the local preference for a common axis. Whole-field results average both scores using each patch's total paired weight.
+- **Map excess agreement** labels each patch with the signed difference between these scores, not a probability or a significance test. In sections 1-12 the pooled score is 0.759 vs 0.663 independently. The difference is not positive everywhere. Spatial smoothing, attenuation, compression, seams and shared features of the color composite can affect both directions. These image statistics cannot establish physical coupling, fiber integrity, distinct fiber counts, elastic function, differences between people or clinical benefit.
+- CSV export in `#volume` writes the selected region's 16 bands, pixel bounds (zero-based, exclusive upper edges), section numbers (one-based), relative depth in micrometers, selected band, pull axis, strain, original and modeled fractions and scan-only squared-cosine scores. Camera, display channel and threshold never change the estimates.
+
+To regenerate these summaries from the local atlas run `python sources/extract_texture.py` with NumPy, Pillow and SciPy, then `node build.js`. The normal build requires only Node. Run `node --test` to check the assembled data and transforms and `python -m unittest discover -s tests` to check the extractor against synthetic volumes and explicit all-pairs calculations.
 
 The source is [Ueda et al., *Combined multiphoton imaging and biaxial tissue extension for quantitative analysis of geometric fiber organization in human reticular dermis*](https://doi.org/10.1038/s41598-019-47213-5), Scientific Reports (2019), [Supplementary Movie 1](https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-019-47213-5/MediaObjects/41598_2019_47213_MOESM1_ESM.avi), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This specimen is cleared and biaxially extended. **Depth is not time or age**. This is a different study from the S22 stretch test and the age-group comparison.
 
 `sources/extract_volume.py` verifies the movie hash, decodes the 192 published JPEG frames in order, downsamples each from 1536 square to 224 square and packs them into a 16-by-12 JPEG atlas. `dermal-volume.js` approximates the cyan SHG signal using the mean of green and blue and the red two-photon autofluorescence signal using red. It ray-marches the 3D texture with adjustable threshold, opacity weighting and depth shading. The volume proportions use the 633-micrometer field width and assume consecutive frames follow the study's 2-micrometer acquisition interval. The movie does not specify an absolute starting depth. Contrast changes, compression and seams between adjacent scan fields are visible. This visualization is neither a raw calibrated image stack nor a segmented map of fiber connectivity or crosslinks.
+
+### Image-based heterogeneous mechanics
+
+**This experiment solves for local motion, not for age, rejuvenation or tissue damage.** The geometry and orientation inputs come from one already extended ex vivo specimen. The material law, coefficients and boundary conditions are hypotheses. There is no matched loaded image volume, force calibration or measured stress field for these added stretches.
+
+1. `sources/solve_dermis.py` uses the same atlas and 3D tangent estimates as the paired texture analysis. For each signal in each region, assign every undirected tangent to the nearest of the 13 antipodal pairs of nonzero directions in `{-1,0,1}^3` by absolute cosine. Flip polarities to agree with the bin axis, then normalize the weighted vector mean. Empty families get zero weight. Normalize the eigenvalue-gap weights separately within each signal and region. Multiplying all weights in one region and signal by a constant has no effect. This deliberately uses **organization rather than brightness as a surrogate for collagen quantity**.
+2. The nominal 633 x 633 x 382 micrometer reference box has 6 x 6 x 16 equal trilinear hexahedra. Subpixel material boundaries are idealized as regular grid planes; texture sampling rounds XY boundaries to atlas pixels. The 576 elements share 833 nodes. All six outer faces follow the imposed affine displacement. The 375 interior nodes have 1,125 free displacement components. For a pull along X or Y, the axial stretch is `1+e` with both transverse stretches `(1+e)^(-1/2)`. The box preserves volume, but each element need not. This constrained experiment is not a free-sided tensile test; prescribed surface motions can suppress local strain differences.
+3. With deformation gradient `F`, `J = det(F)` and unit family axes `n`, the energy density in reference shear units is
+
+```text
+W = (F:F - 3)/2 - log(J) + 5 log(J)^2
+    + 1.5 sum_n w_n max(0, |F n|^2 - 1)^2
+```
+
+This is the normalized ground and tension-only reinforcement law in `tensor.js`, here with **spatially varying directions**. The SHG weights sum to 1. The TPAF weights sum to 0, 0.25 (default) or 0.5 as a sensitivity analysis. Zero turns off that reinforcement, not the background matrix or the displayed signal. The two signals move together; this model does not resolve sliding, rupture, fluid transport, remodeling or hysteresis.
+
+4. Integrate at eight Gauss points per element. Newton iterations use the consistent tangent, sparse shared-node assembly and an energy-decreasing line search. The stopping threshold is `||f_free|| / ||f_all|| < 1e-8`, including boundary reactions in the denominator, before rounding the saved solution. Reject nonpositive Gauss-point determinants. Check mean `J` against 1 and equilibrium energy against the same spatial material forced to deform affinely. These are numerical checks, not evidence that the material coefficients predict human tissue behavior. No mesh-convergence or clinical validation is implied.
+5. The 180 nonzero solutions (1-30% in 1% steps, X and Y, three reinforcement weights) are **precomputed**, not solved anew in the browser. Zero is the identity. The app reconstructs the nodal field from displacement corrections in micrometers and interpolates within each element. The WebGL ray marcher inverts that displacement to sample the original atlas at material coordinates. The enlarged 2D view projects the same deformed material sheet onto XY, rather than reslicing at a fixed laboratory depth. The grid follows the sheet without motion exaggeration. It is drawn as an overlay even when viewed from behind. The separate 2D direction bars and texture depth profile retain the uniform geometric comparison only.
+
+**Run results.** With 15% nominal stretch the default computed regional axial strain ranges are 12.72-16.94% along X and 12.44-17.67% along Y. The greatest nodal departures from affine motion are 3.12 and 5.62 micrometers respectively. The mean over all elements (and each complete depth band) is 15% by the prescribed boundaries. Allowing interior equilibration reduces stored energy by 1.39% and 1.76% relative to forced uniform deformation, respectively. This is a difference between two elastic states, not dissipated energy.
+
+| TPAF weight | X peak (patch, sections) | Y peak (patch, sections) |
+|---|---|---|
+| 0 | 16.62% (C4, 97-108) | 17.59% (C4, 25-36) |
+| 0.25 | 16.94% (E4, 25-36) | 17.67% (E2, 121-132) |
+| 0.50 | 17.43% (E4, 25-36) | 17.91% (E2, 121-132) |
+
+Repeating the same material everywhere instead returns uniform strain. The peak locations depend on the assumed relative reinforcement. They are **not** observed weak points, injury sites or wrinkle locations.
+
+**Export 576 regions** saves every material region under the current load, with a flag for the selected patch or band. Strain is the signed reference-volume average `F_aa - 1`, where `a` is the pull axis, not principal strain or fiber stretch. The nine `Fij` entries are cell means in XYZ order (1=X). Stress is the mean first Piola component `P_aa`; energy is mean stored energy per reference volume, both relative, not MPa. Center offsets `delta_*_um` are departures from affine motion. Global diagnostics repeat on every row. The page-header CSV remains the 16-band texture export.
+
+To reproduce all loads from the checked-in atlas, run `python -m sources.solve_dermis` from the project root with NumPy, SciPy and Pillow, then `node build.js`. For reduced BLAS overhead set `OPENBLAS_NUM_THREADS=1` and `MKL_NUM_THREADS=1` when running the Python command. Only the generated `mechanics-data.js` is needed for the normal offline build. `python -m unittest discover -s tests` checks the energy derivative, tangent, homogeneous solution, zero load, volume and force balance. `node --test` checks the bundled load cases and the inverse rendering map.
+
+### Repeated loading and matched repair
+
+Open **Matrix architecture > Fatigue & repair** (`#fatigue`). The comparison uses the same Ueda volume, mesh, normalized nonlinear law, reference geometry, imposed face displacements and TPAF weight 0.25 as the single-load model. It is separate from the schematic seven-property `#fibers` experiment. No specimen properties, crosslinks, aging rates or wrinkle measurements are transferred between them.
+
+**Protocol.** Run 15% and 25% peak added stretch separately along image X and Y. Each of the four protocols starts from the same material, completes 20 load-release cycles, branches at zero added stretch, and runs another 10 cycles per arm. For each state we solve equilibrium at the peak of a diagnostic reload. The initial peak precedes any loss. The before- and after-repair readings both have 20 completed releases. Each subsequent point follows another release. The solver uses an analytical zero-load return (`F = I`, zero added stress) for the hyperelastic law. It does not integrate the intervening time history. The previous peak displacements initialize the numerical search, not a permanent set. There are 21 shared and 4 x 11 branched peak tests per protocol, 260 total. The standalone viewer reads these precomputed equilibria.
+
+**Damage assumption.** In each element keep a separate amount `w_k` for each of 13 collagen orientation families. Initially the amounts sum to 1 per element. Their proportions are derived from the scanned SHG texture; this is **not** measured absolute collagen mass. At release apply
+
+```text
+extension_gk = |F_g n_k| - 1
+dose_k = mean_g( max(0, (extension_gk - 0.05)/0.10)^2 )
+w_k(next) = w_k(now) exp(-0.02 dose_k)
+```
+
+Here `g` indexes eight integration points at the peak; `n_k` is a reference direction. The amount lost is an assumed proxy for fatigue, not observed fiber breakage. All constants and cycle counts are illustrative. Re-solve the entire connected mesh on every reload. Both the normalized ground matrix and TPAF reinforcement stay fixed. There is no damage redistribution by hand, biological repair between cycles, hysteresis, time scale, viscosity or residual geometry. Peak energy differences are not a dissipation measurement.
+
+**Intervention.** Let `m = sum(w_k)` and `p_k = w_k/m` locally, with `m0,p0` denoting the initial state. All four arms start from exactly the same spatially varying loss:
+
+| Arm | New local amounts | Interpretation |
+|---|---|---|
+| No repair | `m p_k` | Continue from the damaged state |
+| Quantity only | `m0 p_k` | Restore the initial amount in each region, keeping its surviving proportions |
+| Architecture only | `m p0_k` | Restore the original proportions at the remaining mass in each region |
+| Both | `m0 p0_k` | Return exactly to the reference model by construction |
+
+The controlled differences apply at intervention. Subsequent local losses can diverge. Architecture here means directional composition, **not** fiber connectivity, crosslink correction or a claim that the initial distribution is optimal. Direction shift is total variation `0.5 sum_k |p_k - p0_k|`. Full restorations do not imply equal biological cost.
+
+**Endpoints.** A hotspot is a material cell whose mean axial strain strictly exceeds the applied strain times `1 + relative margin`. The default 10% margin gives 16.5% at 15% stretch and 27.5% at 25% stretch. This display threshold does not drive damage. Counts cover all 576 regions, not just the displayed band. Compare corresponding cell IDs to distinguish retained, cleared and new hotspots against cycle 0 in shared history and the pre-intervention cycle 20 in branched history. A clearance at one time need not be permanent. P95 is the nearest-rank 95th percentile. Mean nominal stress relative to the initial peak is a load-bearing comparison at fixed displacement, not an ultimate strength measurement. Map colors and rings overlay the undeformed middle section of each band; **Inspect in 3D** loads that arm's actual nodal displacement field and freezes the load controls until released.
+
+**One run, not a biological conclusion.** At 25% Y stretch, 20 releases reduce mean modeled mass to 80.08% and stress to 65.11% while hotspot count falls from 24 to 10. With the 10% cutoff margin, quantity immediately clears 2 and introduces 7 (15 total); architecture clears 1 and introduces 8 (17 total). Peak strains are 29.26% and 29.09% respectively. With a 12% margin the count ordering reverses (11 vs 7). After 10 more releases both single repairs have 14 hotspots at the original cutoff, but mean stress is 69.45% vs 63.75% of the starting value. This is a threshold- and direction-sensitive comparison under a particular uncalibrated fatigue law, not a treatment recommendation. Repeated regions of one image are not independent participants.
+
+**Files and reproduction.** `python -m sources.solve_fatigue` uses the checked-in atlas and writes `fatigue-data.js` (about 9.4 MB: nodal corrections, local stress, energy, remaining amounts, direction shifts and diagnostics). Use the same dependencies and single-thread BLAS settings as the single-load solver, then `node build.js`. Check with `python -m unittest discover -s tests` and `node --test`. The header **Export CSV** contains all 65 peak summaries for one chosen protocol. **Export regions** contains 576 rows in the shared phase or 2,304 across the four arms at the selected post-repair checkpoint. Strains, mass, shift and relative stress are fractions; nominal stress and energy density use normalized shear units. These CSVs are generated locally on demand.
 
 ## What comes from collagen measurements
 
@@ -61,6 +312,61 @@ py -3.8 sources/extract_collagen.py
 py -3.8 sources/extract_volume.py
 node build.js
 ```
+
+## Matrix rescue
+
+Select **Matrix rescue** (`#matrix`), then **Run experiment**. Switch between **Matrix repair** and **No treatment** to see the same candidate cells at the same time. The two images are intentionally **not** overlaid. Choose a gene for observed counts, or model output for the relative response (marker radius follows simulated spreading, not measured morphology). The original optical section never changes with damage. Select **Model stress** for the separate tile calculation. The field can be inspected by click or arrow keys.
+
+### What was transferred
+
+1. **Nanometers.** [Huang et al. 2023](https://doi.org/10.3389/fragi.2023.1178566), Figs. 2 and 3, `huang-g002.jpg` and `huang-g003.jpg`, reproduced from PMC10266548. Figure 3A's illustrative 100 patches are 12% gaps, 9% unclear, 37% unregistered and 42% registered. This is not an age comparison or a porosity estimate. [Wolters et al., S-BIAD3412](https://doi.org/10.6019/S-BIAD3412), skin control from [Sokol et al.](https://www.cellimagelibrary.org/images/49701): `Sokol-01-r4-c7-detail.png` is a grayscale crop of [raw tile r4-c7](https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/412/S-BIAD3412/Files/Wolters_2026/Skin/Tile_r4-c7_15129%20B2.tif), x=[8200,9600), y=[9750,10518), ~2.5 nm/pixel. SEM and He's digitized roughness values are independent visual references; no 3D connectivity follows from either.
+2. **Micromechanics.** [Li, Katsamenis and Limbert 2026](https://doi.org/10.1007/s10237-026-02090-6), Figs. 5 and 24 (`li-fig5.jpg`, `li-fig24.png`), respectively one serial SEM section and simulated von Mises stress. `matrix.js` tabulates approximate *nominal* stress manually read from Figs. 21b/22b (1A uniform / 1C heterogeneous, X/Y), not from the stress color image. Values are rounded; some traces overlap. Linear interpolation uses Green-Lagrange strain `E = e + e^2/2` for engineering strain `e` in 0-30%. The original SEM stack, AFM height maps, FE mesh and full force histories are not included.
+3. **Volume.** From Ueda's RGB atlas above, `extract_matrix.py` averages G/B as a cyan texture proxy. It uses approximate spacings (2, 633/224, 633/224) micrometers in Z,Y,X, Gaussian smoothing at 2.5 micrometers and gradient outer products smoothed at 6 micrometers, excluding mosaic joins. The smallest-eigenvalue eigenvector estimates a texture tangent. In each of eight 24-section slabs, sample every fourth section and aggregate the fourth power of the axial component over 12 x 12 tiles, weighted by the gap between the two smallest eigenvalues. This is **not** a fiber segmentation. Each 1C tile receives `Li stress * (0.2 + tile moment)/(0.2 + mean moment)`; 1A uses the same stress in every tile. The 0.2 isotropic floor is an assumption. This preserves area-mean nominal stress before damage. No true anatomical axis correspondence is assumed.
+4. **Cells.** [Restrepo et al. 2026](https://doi.org/10.1038/s41588-026-02552-8), Supplementary Tables 1, 2 and 4, [S-BIAD2376](https://doi.org/10.6019/S-BIAD2376), D004_SKIN_NS_S03_R01, normal eyebrow skin, age 45, panel NSv1. Joined 132,207 Baysor object IDs without rounding. Retained objects with >=20 transcripts in **three adjacent windows of one section**, lower coordinate bounds (633,4431), (1266,4431), (1899,4431) micrometers, side 633 micrometers. No age comparison, formal cell typing, imputation or atlas-wide inference. The heuristic gate is `(PDGFRA and (SFRP2 or CCDC80 or C1R)) or (SFRP2 and CCDC80)` with detection defined as count >0. It deliberately does not require COL1A1. This gives 660, 356 and 332 candidate cells respectively. Observed counts are not concentrations. The 633 micrometer field match specifies a model length scale only, not registration.
+5. **Tissue.** [Quan et al. 2026](https://doi.org/10.1016/j.jid.2026.07.028), Fig. 1b: 90% vs 66% bundle volume occupancy in younger vs older skin sets the default perturbation. We use these published summary numbers only. The observed groups are **not** the same people over time. [Varani et al. 2006](https://doi.org/10.2353/ajpath.2006.051302) provides a young contact reference (78%) and independent older-group comparisons (58% contact, 0.5 relative spreading, 0.32 relative tissue procollagen). The proxies are not interchangeable with tissue concentrations. Zhou's fit is a separate one-way projection: `intact fitted stress * candidate-mean k`, missing if `e1` is unavailable. No age variable drives this experiment.
+
+The reused Huang, Sokol/Wolters, Li, Ueda and Restrepo image/data assets are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); transformations are described above. Full source URLs and SHA-256 hashes of the two MERFISH CSV inputs are stored in the extraction script and `matrix-data.js`. To regenerate the small extract, run `python sources/extract_matrix.py` with NumPy, pandas, Pillow and SciPy. This downloads about 160 MB of public tables if missing and reads the checked-in atlas. Only the extract is shipped. `node build.js` needs no network or Python.
+
+### Hypothesis, not an intervention estimate
+
+The references above do not establish the following equations, rate constants, or reversal mechanism. In `matrix.js` let `m` be bundle occupancy relative to 0.90, `g` the gapped patch fraction and `k = m*(1-g)/0.88`. At step 1 set `m` and `g` to the damage settings. At step 31 move each toward its intact value by the chosen fraction, **once**, without changing any response state or observed RNA. The matched control skips this pulse. Steps are dimensionless. Per occupied neighborhood, with intact tile stress `u` in units of 1 MPa:
+
+```text
+local stress = k*u MPa
+relative support h = k*(1+u)/(1+k*u)      contact = 0.78*h; spread = h^2
+loss = feedback*(1-spread)                 target = 1-loss
+cell output = (YAP proxy + Smad proxy)/2
+YAP proxy += 0.32*(target-YAP proxy)       Smad proxy += rate*(target-Smad proxy)
+m += 0.02*(tile output*(2-m) - (1+loss)*m)   clipped to [0,1]
+```
+
+Both response states start at one. Updates use pre-update values. The two-anchor spreading rule and the separate lags are hypotheses, not measurements of intracellular signaling. With RNA weights enabled, the slow rate is `0.08 + 0.16*t/(t+0.01)` for TGFBR2 fraction `t`; synthesis is weighted by each candidate's COL1A1 fraction, normalized within tile for turnover and across the field for total output. A tile with no detected COL1A1 uses equal weights for turnover. Empty tiles receive only the external perturbations. Disabling RNA weights uses equal weights and rate 0.16. Disabling feedback keeps both response signals at one but does not freeze the scaffold. The degradation term is not inferred enzyme activity.
+
+Nine cyclic translations of the mechanical field (0, 4 or 8 tiles along each axis) give the range of paired **output differences**, not a confidence interval, uncertainty on biological effects or nine independent donors. The displayed map uses the unshifted convention. Top-bar CSV includes both arms and placement bounds at every step. The Cells panel exports candidate counts, local micrometer coordinates relative to the stated origin, and distinct model fields at the current step. Ratios and strains are fractions in CSV. Neither export claims measured treatment effects.
+
+## 3D loads
+
+**3D loads** (`#tensor`) takes the current **Matrix rescue** snapshot (default step 80) and compares intact, untreated and matrix-repaired states. The loading bench is a secondary virtual probe: changing it does not change the experiment that produced the snapshot. Changing rescue settings or its step before returning updates the three test materials. Before the pulse, the two perturbed states coincide. At step zero all three coincide.
+
+Drag any canvas, or focus one and use the arrow keys, to orbit all three at the same scale. **Home** resets the camera. Choose **Pull X/Y/Z**, **Biaxial**, **Compress**, one of three simple shears, or combine the six components manually. **Cycle load** repeats the same reversible path, not a fatigue or relaxation test. **Unload** shows the original geometry. **Fiber tension** overlays the selected slab's model directions in occupied tiles; their projected lengths follow `F*n`, not pixel brightness. Gray means slack. Yellow to orange maps the individual normalized tensile stress contribution `6*k_j*max(lambda^2-1,0)*lambda^2/J` from zero to four (clipped for display). Glyphs are drawn on top, not depth-occluded or traced fibrils.
+
+- **3D template:** Ueda's 192-section atlas is inverse-mapped through the camera and deformation into a WebGL ray marcher. Only the selected 24-section slab drives orientation statistics. Per tile, the largest eigenvector of the confidence-weighted mean tangent dyad `n*n^T` represents one undirected family. This additional compression loses crossing directions. The material weights are `w_j = k_j * candidates_j / total_candidates` from the unshifted pairing; `k` is the candidate-mean support in the matrix model. A different pairing would change these weights.
+- **Planar templates:** Ueda's optical section, He's younger and older fibril and bundle crops, Huang Fig. 3A, the Sokol SEM detail, Li Fig. 5 and the four Zhou S22 SHG images. Crops remove annotations where possible. Image gradients perpendicular to local texture give 90 in-plane orientation bins weighted by squared gradient magnitude. The weights sum to `k`. Applying the 3D map to a flat plane at Z=0 leaves its shape unchanged for some out-of-plane loads. There is no invented depth. The scalar 3D background response is assumed, not observed. Without WebGL the stack option explicitly falls back to a single section and its planar texture law.
+- **Meaning of the images:** the same template supplies geometry in all three panels. Only their model support differs; damage and repair do not synthesize new microscopy. Added strains are relative to the chosen template, even one already imaged under load. The separate **Aging data** tab retains the measured strain points.
+
+`tensor.js` uses a finite-deformation, compressible neo-Hookean background and tension-only fiber energy. With `J = det F > 0`, `I4_j = |F*n_j|^2`, `P = dW/dF`, and `E` the Green-Lagrange strain tensor:
+
+```text
+W = k * ((trace(F^T F)-3)/2 - log J + 5*(log J)^2)
+    + 1.5 * sum_j w_j * max(I4_j - 1, 0)^2
+E = (F^T F - I)/2
+sigma = P F^T / J
+von Mises = sqrt(1.5 * dev(sigma):dev(sigma))
+```
+
+The diagonal of `F(t)` is `(1+e_i)^t`; the upper triangle is `t*(gamma_xy, gamma_xz, gamma_yz)` and the lower triangle is zero. Thus `F_xy` moves X with original Y. The pull and biaxial presets have `J=1` over the full path; manually set normal components can change volume. Reported extensions are `sqrt(1+2*principal_E)-1`. Stretched direction weight is the fraction of model fiber weight with `I4 > 1`, not a count.
+
+**Equal strain** uses the same `F` for all panels. **Equal load** matches the intact path reaction `dW/dt = P:dF/dt` along the chosen path by bisection. This is a generalized loading coordinate, not a free-boundary uniaxial force or equal Cauchy stress. Search stops at `t=2`, diagonal stretches 0.6-1.6, or absolute shear 0.8. Unreachable targets show **Load limit** and the actual reaction. Stress, path reaction and energy density are in arbitrary reference shear-modulus units. Coefficients are illustrative; this is not a specimen-calibrated FE solve or a prediction of rupture. The CSV exports all three current states, controls, actual path values, cap flags, full tensors, principal strains and normalized readouts.
 
 ## Separate 3D sandbox
 
@@ -331,7 +637,7 @@ Empty CSV cells denote missing or unresolved values. Fractions are not multiplie
 From this folder with Node.js 20 or newer:
 
 ```powershell
-node --test tests/collagen.test.js tests/dermis.test.js tests/fluid.test.js tests/longevity.test.js
+node --test
 node -e "const f=require('./fluid.js').Fluid3D; console.table(f.trial(42, f.presets.noisy), ['arm','activity','switchGain','recovery','control'])"
 node -e "const f=require('./fluid.js'); console.table(f.trial(42, f.presets.noisy), ['arm','activity','switchGain','recovery','control'])"
 ```

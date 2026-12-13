@@ -3,13 +3,36 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Rheos | Human collagen and aging</title>
+    <title>Rheos | Skin quality and resilience</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="styles.css">
     <script defer src="collagen-data.js"></script>
     <script defer src="collagen.js"></script>
     <script defer src="collagen-view.js"></script>
+    <script defer src="texture-data.js"></script>
+    <script defer src="texture.js"></script>
+    <script defer src="texture-view.js"></script>
+    <script defer src="mechanics-data.js"></script>
+    <script defer src="mechanics.js"></script>
+    <script defer src="mechanics-view.js"></script>
+    <script defer src="fatigue-data.js"></script>
+    <script defer src="fatigue.js"></script>
+    <script defer src="fatigue-view.js"></script>
     <script defer src="dermal-volume.js"></script>
+    <script defer src="matrix-data.js"></script>
+    <script defer src="matrix.js"></script>
+    <script defer src="matrix-view.js"></script>
+    <script defer src="tensor.js"></script>
+    <script defer src="tensor-view.js"></script>
+    <script defer src="skin-data.js"></script>
+    <script defer src="skin.js"></script>
+    <script defer src="skin-scenes.js"></script>
+    <script defer src="fibers.js"></script>
+    <script defer src="fiber-view.js"></script>
+    <script defer src="skin-view.js"></script>
+    <script defer src="calibration-data.js"></script>
+    <script defer src="calibration.js"></script>
+    <script defer src="calibration-view.js"></script>
     <script defer src="dermis.js"></script>
     <script defer src="tissue-view.js"></script>
     <script defer src="tissue.js"></script>
@@ -42,7 +65,7 @@
     </svg>
     <header>
         <div class="wrap top">
-            <a class="brand" href="#collagen" aria-label="Rheos collagen measurements">
+            <a class="brand" href="#quality" aria-label="Rheos skin quality">
                 <svg viewBox="0 0 40 40" aria-hidden="true">
                     <defs><clipPath id="circle"><circle cx="20" cy="20" r="19.4"/></clipPath></defs>
                     <g clip-path="url(#circle)" fill="none" stroke="currentColor" stroke-width="3.6" transform="rotate(-26 20 20)">
@@ -53,12 +76,12 @@
                 </svg>Rheos
             </a>
             <nav aria-label="Workspace">
-                <a href="#collagen" aria-current="page">Collagen</a>
-                <a href="#volume">3D volume</a>
-                <a href="#sandbox">Sandbox</a>
-                <a href="#longevity">Survival</a>
-                <a href="#simulator">Fluid</a>
-                <a href="#model">Methods</a>
+                <a href="#quality" aria-current="page">Skin quality</a>
+                <a href="#living">Living skin</a>
+                <a href="#collagen">Matrix architecture</a>
+                <a href="#resilience">Mechanical resilience</a>
+                <a href="#expressions">Facial expressions</a>
+                <a href="#rejuvenation">Rejuvenation lab</a>
             </nav>
             <button id="export"><svg><use href="#download"/></svg>Export CSV</button>
         </div>
@@ -69,11 +92,299 @@
             <span>Opening Rheos&hellip; If this message stays visible, open index.html in a browser with JavaScript enabled.</span>
             <a href="?mode=2d#simulator">Start in 2D</a>
         </div>
-        <section id="collagen">
+        <div class="sk-sub" id="skArchitecture" hidden>
+            <a href="#collagen">AFM &amp; tensile data</a><a href="#volume">3D dermis</a>
+            <a href="#fatigue">Fatigue &amp; repair</a>
+            <a href="#matrix">Spatial cells &amp; matrix rescue</a><a href="#tensor">3D loads</a>
+            <a href="#model">Methods</a>
+        </div>
+        <div class="sk-sub" id="qualityNav" hidden>
+            <a href="#quality">Reference atlas</a><a href="#calibration">Wrinkle calibration</a><a href="#model">Methods</a>
+        </div>
+        <section id="quality" class="sk" hidden>
+            <div class="page-title">
+                <div><h1>Skin quality atlas</h1><p>Compare human measurements across five sites and five age groups.</p></div>
+                <div class="sk-selects">
+                    <label>Skin site<select id="skSite"></select></label>
+                    <label>Age group<select id="skAge"></select></label>
+                </div>
+            </div>
+            <div class="sk-split sk-dash">
+                <article class="panel sk-box">
+                    <div class="between"><span class="sk-kicker">Measured &middot; group summaries</span><a id="skCitation" target="_blank" rel="noopener">Table S1 &nearr;</a></div>
+                    <div class="sk-metric"><select id="skMetric" aria-label="Reference measurement"></select><b id="skValue"></b></div>
+                    <p id="skDefinition"></p>
+                    <svg id="skChart" class="data-plot" role="img" aria-label="Age groups with published means and one standard deviation"></svg>
+                    <div id="skDecades" class="sk-choices"></div>
+                    <p id="skBand"></p>
+                </article>
+                <a class="panel sk-stage sk-teaser" href="#living">
+                    <span class="sk-kicker">Anatomy &middot; schematic</span>
+                    <canvas id="skPreview" aria-label="Illustrated three-dimensional skin layers"></canvas>
+                    <strong>Explore living skin <span>&rarr;</span></strong>
+                </a>
+            </div>
+            <div class="section-title"><h2 id="skProfile"></h2><span>Choose a row to chart it</span></div>
+            <div class="panel sk-box">
+                <div class="sk-choices" id="skGroups"></div>
+                <div id="skSummary"></div>
+                <p>Each row uses its own scale across the five age groups. Bars mark one standard deviation either side of the mean, not confidence intervals or personal targets.</p>
+            </div>
+            <p>Hamburg studies, women aged 20&ndash;69, skin types I&ndash;IV. These cross-sectional groups do not track a person aging. Color indices are not quality rankings. Site and age select references only; they never set simulated damage. <a href="#model">Sources &amp; limits &rarr;</a></p>
+        </section>
+        <section id="calibration" class="sk" hidden>
+            <div class="page-title">
+                <div><h1>Wrinkle calibration</h1><p>What predicts visible wrinkles when measurements come from the same people?</p></div>
+                <button id="calReset">Reset inputs</button>
+            </div>
+            <div class="sk-choices" id="calTabs" role="group" aria-label="Calibration analysis">
+                <button value="rank">Matrix &amp; roughness</button><button value="eye">Clinical grading</button>
+                <button value="survey">Test against age</button><button value="local">Fit matched CSV</button>
+            </div>
+            <div class="panel sk-box" id="calUpload" hidden>
+                <h2>Direct measurements from one cohort</h2>
+                <p>Use one row per person, one anatomical site and one visit label. Supply age in years, collagen organization and elastic fiber integrity scores (higher is better), measured hydration and a continuous wrinkle measurement (higher is worse). Use consistent instruments and units.</p>
+                <code id="calHeader"></code>
+                <label>De-identified CSV <input type="file" id="calFile" accept=".csv,text/csv"></label>
+                <button id="calClear">Clear fit</button>
+                <p id="calNotice" role="status"></p>
+                <p>Plain comma-separated fields, no quotes or missing cells. Use pseudonyms, not names. The browser fits the file locally. Only aggregate results are exported. Matching and measurement quality must be verified at the source.</p>
+            </div>
+            <div id="calResult">
+                <div class="sk-split">
+                    <article class="panel sk-box">
+                        <div class="between"><span class="sk-kicker" id="calOrigin"></span><a id="calSource" target="_blank" rel="noopener"></a></div>
+                        <div class="between cal-heading"><h2 id="calTitle"></h2><select id="calOutcome" aria-label="Choose outcome or model"></select></div>
+                        <div id="calPlot"></div>
+                        <p id="calCaption"></p>
+                    </article>
+                    <article class="panel sk-box" id="calInputs">
+                        <span class="sk-kicker" id="calUnit"></span><output id="calEstimate" aria-live="polite"></output>
+                        <div id="calControls"></div>
+                        <p id="calMeaning"></p>
+                    </article>
+                </div>
+                <div class="section-title"><h2 id="calSecondary"></h2></div>
+                <div class="panel sk-box" id="calDetails"></div>
+            </div>
+            <p>Each analysis stands alone. No public file here pairs direct collagen architecture and elastic fiber integrity with hydration and wrinkles. A static wrinkle grade is not the <a href="#expressions">simulated fold area</a> of a moving cheek. <a href="#model">Methods &amp; limitations &rarr;</a></p>
+        </section>
+        <section id="living" class="sk" hidden>
+            <div class="page-title"><div><h1>Living skin</h1><p>Separate the layers, rotate the cutaway and inspect how each contributes to the model.</p></div>
+                <button id="skHome">Reset view</button></div>
+            <div class="sk-state"></div>
+            <div class="sk-split">
+                <div class="panel sk-stage">
+                    <span class="sk-kicker">3D schematic &middot; thickness exaggerated</span>
+                    <canvas id="skLayers" tabindex="0" aria-label="Model skin cutaway. Drag to turn, arrow keys to rotate, Home to reset."></canvas>
+                    <div class="sk-rail"><label for="skGap">Separate layers</label><input id="skGap" type="range" min="0" max="100" value="36"></div>
+                </div>
+                <article class="panel sk-box"><h2>Surface to deep tissue</h2>
+                    <div id="skLayerList"></div><p id="skAnatomy"></p>
+                    <label class="sk-slider">Selected layer thickness <output for="skThickness"></output></label>
+                    <input type="range" id="skThickness" min="55" max="155" value="100" aria-label="Illustrated layer thickness">
+                    <p>Thickness changes this illustration only. The original microscopy is in <a href="#volume">3D dermis</a>.</p>
+                </article>
+            </div>
+            <p>Drag to orbit. Cell positions, fibers and layer geometry are illustrative, not reconstructed histology. <a href="#resilience">Test this state under load &rarr;</a></p>
+        </section>
+        <section id="resilience" class="sk" hidden>
+            <div class="page-title"><div><h1>Mechanical resilience</h1><p>Compare repeated loading and free recovery against a matched untreated state.</p></div>
+                <button class="primary" id="skRun">Play test</button></div>
+            <div class="sk-state"></div>
+            <div class="sk-split">
+                <article class="panel sk-box">
+                    <div class="between"><h2 id="skTraceTitle">Strain history</h2>
+                        <select id="skQuantity" aria-label="Mechanical readout"><option value="strain">Strain over time</option><option value="stress">Stress over time</option><option value="loop">Hysteresis</option><option value="loss">Viscous loss</option></select>
+                    </div>
+                    <svg id="skTrace" class="data-plot" role="img" aria-label="Simulated responses under the selected protocol"></svg>
+                    <input type="range" id="skScrub" min="0" max="100" value="100" aria-label="Scrub load history">
+                    <div class="between sk-small"><span id="skMoment"></span><b id="skInstant"></b></div>
+                    <div class="sk-key"><span>Selected state</span><span>Untreated</span></div>
+                </article>
+                <article class="panel sk-box" id="skProtocol">
+                    <h2>Load protocol</h2>
+                    <select id="skMode" aria-label="Load protocol"><option value="creep">Creep &middot; hold stress</option><option value="relax">Relaxation &middot; hold strain</option></select>
+                    <div id="skProtocolSliders"></div>
+                    <label class="switch"><input type="checkbox" id="skWear" checked>Cycle-dependent softening</label>
+                    <button id="skDefaultTest">Reset protocol</button>
+                </article>
+            </div>
+            <div class="section-title"><h2>First and last cycle</h2><a href="#tensor">3D tensor tests &rarr;</a></div>
+            <div class="panel sk-box"><div id="skResults"></div><p id="skBenchmark"></p></div>
+            <p>Standard linear solid with an optional fatigue rule. Time constants are assumed. Stress and loss per volume are normalized, not clinical measurements. <a href="#model">Equations &amp; limits &rarr;</a></p>
+        </section>
+        <section id="expressions" class="sk" hidden>
+            <div class="page-title"><div><h1>Facial expressions</h1><p>Follow a tracked human cheek from rest to a held pose, then simulate release.</p></div>
+                <button class="primary" id="skAnimate">Play expression</button></div>
+            <div class="sk-state"></div>
+            <div class="sk-split">
+                <article class="panel sk-stage">
+                    <div class="sk-choices" id="skPoses"></div>
+                    <div class="sk-pair">
+                        <div id="skRecordedPanel"><span>Measured &middot; pose strain</span>
+                            <canvas id="skRecorded" aria-label="Minor strain E at the held pose"></canvas>
+                        </div>
+                        <div><span id="skFaceTitle">Simulated &middot; wrinkle relief</span>
+                            <canvas id="skCheek" tabindex="0" aria-label="Three-dimensional tracked cheek mesh. Drag to rotate or use arrows. Home resets the view."></canvas>
+                        </div>
+                    </div>
+                    <div id="skColorKey"></div>
+                    <div class="sk-rail"><label for="skTime" id="skPhase"></label><input type="range" min="0" max="6" step="0.01" id="skTime" value="1.5"></div>
+                </article>
+                <article class="panel sk-box">
+                    <div class="between"><label for="skDonor" class="sk-kicker">Cheek participant</label><select id="skDonor"></select></div>
+                    <select id="skMap" aria-label="Cheek visualization">
+                        <option value="compare">Compare strain &amp; folds</option>
+                        <option value="fold">Modeled wrinkle relief</option><option value="min">Measured minor strain</option><option value="max">Measured major strain</option>
+                    </select>
+                    <div id="skCheekStats"></div>
+                    <p id="skFieldNote"></p>
+                    <div id="skJump" class="sk-choices"><button data-t="0">Rest</button><button data-t="1.5">Pose</button><button data-t="2.25">Release</button><button data-t="6">End</button></div>
+                    <p>Only the resting and posed surfaces were measured. Timing, motion between poses, exaggerated fold relief and recovery are simulated. Drag the moving mesh to rotate.</p>
+                    <p id="skFrameNote"></p>
+                </article>
+            </div>
+            <p><a href="https://doi.org/10.5281/zenodo.13939433" target="_blank" rel="noopener">Rupani, Cleland &amp; Saal &middot; DuoDIC data &nearr;</a> &middot; CC BY 4.0. Four participants, not a population reference. <a href="#calibration">Compare with measured wrinkles</a> &middot; <a href="#rejuvenation">Compare restoration scenarios &rarr;</a></p>
+        </section>
+        <div class="sk-sub" id="labNav" hidden>
+            <a href="#rejuvenation">Restoration scenarios</a><a href="#fibers">Collagen quantity vs quality</a>
+            <a href="#fiberdata">Human specimen test</a><a href="#model">Methods</a>
+        </div>
+        <section id="fibers" class="sk" hidden>
+            <div class="page-title">
+                <div><h1>Collagen quantity vs quality</h1>
+                    <p>Compare four simulated matrices under identical loads. <a href="#fatigue">Test repair on the 3D scan</a> &middot; <a href="#fiberdata">24 human specimens &rarr;</a></p></div>
+                <button id="fbReset">Reset experiment</button>
+            </div>
+            <div class="fb-workspace">
+                <div class="fb-main">
+                    <article class="panel fb-stage">
+                        <div class="between"><span class="sk-kicker">Fiber networks &middot; schematic</span>
+                            <label class="fb-endpoint">Endpoint <select id="fbReadout" aria-label="Compare outcome"></select></label>
+                        </div>
+                        <div id="fbCards" role="group" aria-label="Select matrix for the shared skin experiments"></div>
+                        <div class="fb-transport">
+                            <button id="fbPlay">Play load</button>
+                            <input id="fbTime" type="range" min="0" max="100" value="0" aria-label="Scrub matched load cycles">
+                            <output id="fbClock" for="fbTime"></output>
+                        </div>
+                        <div class="between fb-caption"><span>Gold: collagen &middot; white: recruited &middot; cyan: elastin</span><span id="fbSelection"></span></div>
+                    </article>
+                    <article class="panel sk-box">
+                        <div class="between">
+                            <div id="fbAnalysis" class="sk-choices" role="group" aria-label="Analyze the selected outcome">
+                                <button value="drivers" aria-pressed="true">What drives the change?</button>
+                                <button value="density" aria-pressed="false">Density sweep</button>
+                            </div>
+                            <span id="fbUnit"></span>
+                        </div>
+                        <p id="fbContrast" aria-live="polite"></p>
+                        <div id="fbDrivers"></div>
+                        <div id="fbSweep" hidden>
+                            <div class="sk-key"><span>Edited architecture</span><span>Original architecture</span></div>
+                            <svg id="fbPlot" class="data-plot" role="img" aria-label="Outcome versus collagen density with two different architectures"></svg>
+                        </div>
+                        <p id="fbBounds"></p>
+                        <div class="fb-equal"><p id="fbEqual"></p><button id="fbMatch">Match stiffness</button></div>
+                    </article>
+                </div>
+                <article class="panel sk-box fb-edit">
+                    <div class="between"><h2>Design the comparison</h2></div>
+                    <div id="fbAmount"></div>
+                    <div class="between fb-divider"><h2>Architecture</h2>
+                        <select id="fbSide" aria-label="Architecture to edit">
+                            <option value="target">Edited fibers</option><option value="start">Original fibers</option>
+                        </select>
+                    </div>
+                    <div class="sk-choices" id="fbPresets" role="group" aria-label="Set edited architecture">
+                        <button value="repair">Repair mix</button><button value="join">Reconnect only</button><button value="links">High crosslinks</button>
+                        <button value="align">Align only</button><button value="same">No change</button>
+                    </div>
+                    <div id="fbSliders"></div>
+                    <div id="fbProtocol"></div>
+                    <label class="switch"><input id="fbDrag" type="checkbox">Assume crosslinks slow recovery</label>
+                    <p id="fbReplaced"></p>
+                </article>
+            </div>
+            <div class="section-title"><h2>Matched outcomes</h2><span id="fbConditions"></span></div>
+            <article class="panel sk-box">
+                <div id="fbResults"></div>
+                <p id="fbContext"></p>
+                <div class="sk-choices fb-links"><a href="#resilience">Recovery curves &rarr;</a><a href="#expressions">Pose &amp; cheek relief &rarr;</a><a href="#living">Living skin &rarr;</a></div>
+                <details><summary>Shared tissue and assumptions</summary>
+                    <div id="skFiberShared"></div>
+                    <p>These three settings also change the baseline of the original restoration scenarios. The collagen density here is independent of that model&rsquo;s support score. Steps and non-collagen settings are identical across all four arms.</p>
+                    <p>Density starts at specimen S22&rsquo;s reported 0.61. We use its digitized 10% stretch angle distribution as a template, not resting cheek anatomy. The drawings are synthetic. The same held-pose cheek strain drives all four simulated surfaces. No participant had both measurements.</p>
+                </details>
+            </article>
+            <p>Hypothesis, not a treatment forecast. Sag is vertical extension under a small sustained load, not facial displacement. Depth and texture use an assumed 8 mm wavelength; neither is clinical wrinkle grading. <a href="#model">Model and sources</a> &middot; <a href="#fiberdata">Check human tensile data</a> &middot; <a href="#calibration">Check human wrinkles &rarr;</a></p>
+        </section>
+        <section id="fiberdata" class="sk" hidden>
+            <div class="page-title">
+                <div><h1>Does architecture improve prediction?</h1>
+                    <p>Fit 23 thigh specimens, predict the 24th, then repeat for every specimen. No simulated inputs enter this test.</p></div>
+                <div class="sk-selects"><label>Measured outcome<select id="fbEndpoint">
+                    <option value="e2">Linear modulus E2</option><option value="maxStress">Maximum stress</option>
+                </select></label></div>
+            </div>
+            <div class="sk-split">
+                <article class="panel sk-box">
+                    <div class="between"><span class="sk-kicker">Zhou et al. &middot; held-out predictions</span>
+                        <label class="switch"><input id="fbAge" type="checkbox">Include age in both models</label></div>
+                    <h2 id="fbVerdict" aria-live="polite"></h2>
+                    <div id="fbScores" class="sk-over"></div>
+                    <p>Lower errors are better. Architecture adds fiber thickness, 3D orientation index and main angle to density. Age alone and the training mean are reference models.</p>
+                    <div class="fb-sensitivity"><b>Does one sample change the answer?</b><p id="fbSensitivity"></p></div>
+                </article>
+                <article class="panel sk-box fb-test">
+                    <div class="between"><label for="fbSample">Inspect a held-out specimen</label><select id="fbSample"></select></div>
+                    <div id="fbMeasurements"></div>
+                    <div id="fbPredictions"></div>
+                    <p id="fbSingle"></p>
+                </article>
+            </div>
+            <div class="section-title"><h2>Where architecture helps or hurts</h2><span>Choose a specimen to inspect it</span></div>
+            <article class="panel sk-box">
+                <div id="fbGains" role="group" aria-label="Reduction in absolute prediction error by specimen"></div>
+                <p>Each bar shows the change in absolute error, in MPa. A positive number means adding architecture moved the prediction closer to the measured value.</p>
+            </article>
+            <p>Exploratory comparison of 24 ex vivo skin samples, ages 61&ndash;95, from one study. It tests prediction of tissue mechanics, not collagen repair, facial recovery or wrinkle reduction. <a href="#fibers">Return to the simulation &rarr;</a></p>
+            <div class="section-title"><h2>Same reported density, different stiffness</h2>
+                <a href="https://doi.org/10.1007/s10237-023-01813-3" target="_blank" rel="noopener">Zhou et al. &middot; Table S1 &nearr;</a>
+            </div>
+            <article class="panel sk-box">
+                <div class="between"><span class="sk-kicker">Measured &middot; human thigh dermis</span>
+                    <label>Reported density <select id="fbReported"></select></label></div>
+                <div class="sk-over" id="fbObserved"></div>
+                <p>Compare all specimens sharing a density rounded to two decimals. These are different specimens, not before and after treatment. Age, fiber structure and other properties vary together. Whole-tissue E2 in MPa is not the model&rsquo;s relative stiffness. This selector never changes the simulated arms. <a href="#collagen">Explore tensile data &rarr;</a></p>
+            </article>
+        </section>
+        <section id="rejuvenation" class="sk" hidden>
+            <div class="page-title"><div><h1>Rejuvenation lab</h1><p>Which change improves recovery? Compare one factor at a time, then combine them.</p></div>
+                <button id="skResetLab">Reset model</button></div>
+            <div class="sk-state"></div>
+            <div class="sk-split sk-lab">
+                <article class="panel sk-box"><h2>Matched experiments</h2>
+                    <p><a href="#fibers">Separate collagen quantity from fiber architecture &rarr;</a></p>
+                    <p id="skLabProtocol"></p><div id="skArms"></div>
+                    <p>Bars show final-cycle recovery on a 0&ndash;100% scale. Fold area uses the selected pose at peak, not a measured wrinkle count.</p>
+                    <div class="sk-choices"><a href="#resilience">Recovery curves &rarr;</a><a href="#expressions">View cheek &rarr;</a></div>
+                    <p class="cal-link"><a href="#calibration">Check against human measurements &rarr;</a> The model assumes hydration suppresses folding. In two studies of resting crow&rsquo;s feet, age-adjusted associations with cheek hydration were weak and uncertain.</p>
+                </article>
+                <article class="panel sk-box"><h2>Share of deficit restored</h2>
+                    <div id="skDoses"></div>
+                    <p>Each dose closes part of the gap to a model value of one. Cell capacity affects turnover and fatigue; it does not instantly replace collagen.</p>
+                    <button id="skImport">Use matrix rescue snapshot</button><p id="skImported"></p>
+                </article>
+            </div>
+            <p>Each row starts from the same baseline and gets the same number of turnover steps. These are model interventions, not evidence of treatment effects. <a href="#model">How this works &rarr;</a></p>
+        </section>
+        <section id="collagen" hidden>
             <div class="page-title">
                 <div>
                     <h1>Human collagen and aging</h1>
-                    <p>Compare fibrils in younger and older skin. Then test how collagen fibers align as the tissue stretches.</p>
+                    <p>Compare aging skin, stretch collagen or <a href="#matrix">test whether matrix repair restores cell function &rarr;</a></p>
                 </div>
                 <div class="mode-row" id="imageMethod" role="group" aria-label="Microscope view">
                     <button data-method="afm">Fibrils</button>
@@ -173,6 +484,7 @@
                     <div class="curve-key"><span>From Fig. 6B</span><span>Uniform stretch model</span></div>
                     <p id="alignmentFinding"></p>
                     <p>Drag the plot or scrub the slider to move S22 in the test below. The imaging run paused between stretches; the separate tensile test did not.</p>
+                    <a class="try-skin" href="#volume"><svg><use href="#cube"/></svg>Try stretching skin collagen in 3D &rarr;</a>
                     <a class="credit" href="https://doi.org/10.1007/s10237-023-01813-3" target="_blank" rel="noopener">Zhou et al. (2024) &middot; Fig. 6A, B and D, cropped and digitized &middot; CC BY 4.0</a>
                 </div>
             </section>
@@ -205,16 +517,351 @@
             <p class="fit-text">Tensile stress is for the whole test specimen, including elastin, not an isolated collagen fibril. Age identifies each sample; it does not set the stiffness. <a href="#model">Equation and limits</a></p>
             <a class="credit" href="https://doi.org/10.1007/s10237-023-01813-3" target="_blank" rel="noopener">Zhou et al. (2024) &middot; Supplementary Table S1 &middot; CC BY 4.0</a>
         </section>
+        <section id="matrix" hidden>
+            <div class="page-title">
+                <div>
+                    <h1>Can matrix repair restore cell function?</h1>
+                    <p>Damage the collagen around the same cells. Restore only the matrix, then compare against no treatment.</p>
+                </div>
+                <div class="actions">
+                    <a class="tx-link" href="#tensor">Load in 3D &rarr;</a>
+                    <button id="mxReset"><svg><use href="#reset"/></svg>Reset</button>
+                    <button id="mxPlay" class="primary"><svg><use href="#play"/></svg>Run experiment</button>
+                </div>
+            </div>
+            <div class="mx-grid">
+                <div class="panel mx-view">
+                    <div class="mx-runline between">
+                        <div class="mode-row" id="mxArm" role="group" aria-label="Show arm on both model maps">
+                            <button data-arm="rescue" aria-pressed="true">Matrix repair</button>
+                            <button data-arm="control" aria-pressed="false">No treatment</button>
+                        </div>
+                        <span id="mxClock"></span>
+                    </div>
+                    <div class="mx-twin">
+                        <figure>
+                            <div class="between"><b>Dermal fibers</b>
+                                <select id="mxLayer" aria-label="Matrix display">
+                                    <option value="source">Original scan</option><option value="stress">Model stress</option>
+                                </select>
+                            </div>
+                            <canvas id="mxFibers" width="672" height="672" role="img" aria-label="Optical section through Ueda's dermal collagen and elastic fibers"></canvas>
+                            <figcaption id="mxFiberCaption"></figcaption>
+                        </figure>
+                        <figure>
+                            <div class="between"><b>Cell positions</b>
+                                <select id="mxGene" aria-label="Cell map signal">
+                                    <option value="output">Model output</option>
+                                </select>
+                            </div>
+                            <canvas id="mxMap" width="950" height="950" tabindex="0" role="img" aria-label="MERFISH cell positions. Select the nearest fibroblast candidate by clicking, or step through candidates with the arrow keys." aria-describedby="mxMapCaption mxFocus mxLocal"></canvas>
+                            <figcaption id="mxMapCaption"></figcaption>
+                        </figure>
+                    </div>
+                    <div class="mx-inspect">
+                        <div class="between">
+                            <div class="step-cell">
+                                <button id="mxPrev" aria-label="Previous fibroblast candidate">&lsaquo;</button>
+                                <button id="mxNext" aria-label="Next fibroblast candidate">&rsaquo;</button>
+                            </div>
+                            <span id="mxFocus" aria-live="polite"></span>
+                            <span id="mxLocal"></span>
+                        </div>
+                        <p>Separate donors, both fields 633 &times; 633 &micro;m. Only the model pairs these locations. Select a cell to inspect its counts.</p>
+                    </div>
+                </div>
+                <form class="panel mx-controls" id="mxSetup">
+                    <div class="between"><h2>Matrix experiment</h2><span class="mx-tag">Model</span></div>
+                    <label for="mxOccupancy">Bundle occupancy after damage <output for="mxOccupancy"></output></label>
+                    <input id="mxOccupancy" type="range" min="45" max="90" value="66">
+                    <p>Quan: 90% younger &middot; 66% older. These are group means, not a time course.</p>
+                    <label for="mxGaps">Patches with fibril gaps <output for="mxGaps"></output></label>
+                    <input id="mxGaps" type="range" min="12" max="60" value="12">
+                    <p>Huang: 12% in one AFM example. Extra gaps are hypothetical.</p>
+                    <label for="mxDose">Restore occupancy and gaps <output for="mxDose"></output></label>
+                    <input id="mxDose" type="range" min="0" max="100" value="100">
+                    <p>One pulse at step 31. Neither the cells nor their RNA counts are replaced.</p>
+                    <label class="switch"><input type="checkbox" id="mxFeedback" checked>Mechanical feedback</label>
+                    <label class="switch"><input type="checkbox" id="mxRNA" checked>Use RNA weights and response lags</label>
+                    <div class="mx-setting">
+                        <label for="mxField">MERFISH <select id="mxField"><option value="0">Field A</option><option value="1" selected>Field B</option><option value="2">Field C</option></select></label>
+                        <label for="mxSlab">Ueda scan <select id="mxSlab"></select></label>
+                    </div>
+                    <label for="mxLoad">Applied strain <output for="mxLoad"></output></label>
+                    <input type="range" id="mxLoad" min="0" max="30" step="0.5" value="25">
+                    <div class="mx-setting">
+                        <select id="mxAxis" aria-label="Pull direction"><option value="x">Pull X</option><option value="y" selected>Pull Y</option></select>
+                        <select id="mxArch" aria-label="Microstructure"><option value="1C">1C &middot; Local</option><option value="1A">1A &middot; Uniform</option></select>
+                    </div>
+                </form>
+            </div>
+            <article class="panel mx-course">
+                <div class="mx-trace">
+                    <div class="between">
+                        <select id="mxMetric" aria-label="Time course measurement">
+                            <option value="output">Collagen output</option><option value="occupancy">Bundle occupancy</option>
+                            <option value="contact">Cell contact</option><option value="spread">Spreading</option>
+                            <option value="yap">YAP/TAZ proxy</option><option value="smad">TGF-&beta;/Smad proxy</option>
+                        </select>
+                        <span id="mxPhase"></span>
+                    </div>
+                    <svg id="mxPlot" class="data-plot" role="img" aria-label="Modeled trajectories for matrix rescue and no treatment, in percent"></svg>
+                    <input type="range" id="mxTime" min="0" max="80" value="80" aria-label="Model step">
+                    <div class="mx-jumps">
+                        <button data-step="0">Intact</button><button data-step="30">Before repair</button>
+                        <button data-step="31">Repair</button><button data-step="80">End</button>
+                    </div>
+                </div>
+                <div class="mx-outcomes">
+                    <div class="between"><span>Matrix repair</span><b id="mxA"></b></div>
+                    <div class="between"><span>No treatment</span><b id="mxB"></b></div>
+                    <p id="mxBasis"></p>
+                    <strong id="mxGain"></strong>
+                    <p id="mxResult"></p>
+                    <p id="mxRange"></p>
+                </div>
+            </article>
+            <div class="section-title"><h2>Follow the evidence</h2><a href="#model">Methods &amp; limits &rarr;</a></div>
+            <article class="panel mx-evidence">
+                <div id="mxScales" role="group" aria-label="Evidence by scale">
+                    <button data-scale="nano">01 &nbsp; Fibrils</button>
+                    <button data-scale="micro">02 &nbsp; Local stress</button>
+                    <button data-scale="volume">03 &nbsp; 3D matrix</button>
+                    <button data-scale="cells" aria-pressed="true">04 &nbsp; Cells</button>
+                    <button data-scale="tissue">05 &nbsp; Tissue</button>
+                </div>
+                <section data-evidence="nano" hidden>
+                    <div>
+                        <div class="mode-row" id="mxNano" role="group" aria-label="Microscopy source">
+                            <button aria-pressed="true">SEM detail</button><button>AFM types</button><button>AFM counts</button>
+                        </div>
+                        <img src="sources/Sokol-01-r4-c7-detail.png" alt="Longitudinal and cross-sectional fibrillar profiles in control skin">
+                        <img src="sources/huang-g002.jpg" hidden alt="Huang Figure 2 illustrating the four AFM patch classifications">
+                        <img src="sources/huang-g003.jpg" hidden alt="Huang Figure 3 showing the example distribution and nanoindentation histogram">
+                        <p id="mxNanoCaption"></p>
+                    </div>
+                    <div>
+                        <h2>What counts as a gap?</h2>
+                        <p>In one published 100-patch AFM example, 12 patches showed gaps, 9 were unclear, 37 had unregistered fibrils and 42 had dense aligned fibrils. The gap slider uses 12% as a reference, not an aging rate.</p>
+                        <p id="mxPacking"></p>
+                        <p id="mxRough"></p>
+                        <p>Roughness and the SEM cross-section are independent checks on scale. Neither measures broken load paths. We do not convert pixel brightness into collagen mass.</p>
+                        <p><a href="https://doi.org/10.6019/S-BIAD3412">Sokol / Wolters &middot; skin SEM</a> &middot; <a href="https://doi.org/10.3389/fragi.2023.1178566">Huang Figs. 2&ndash;3</a> &middot; <a href="#collagen">He AFM data &rarr;</a></p>
+                    </div>
+                </section>
+                <section data-evidence="micro" hidden>
+                    <div>
+                        <img src="sources/li-fig5.jpg" alt="Li Figure 5, a single reticular dermis serial SEM image and magnification">
+                        <img src="sources/li-fig24.png" alt="Li Figure 24, published simulated von Mises stress distributions, models 1A and 1C">
+                    </div>
+                    <div>
+                        <h2>Orientation changes the load</h2>
+                        <p>Top: a published human dermis SEM section. Bottom: Li&rsquo;s simulated von Mises stress at 44.6% Green&ndash;Lagrange strain along Y. These figures stay fixed.</p>
+                        <p id="mxLi"></p>
+                        <p id="mxLiLocal"></p>
+                        <p>Rheos interpolates approximate <b>nominal</b> stress from Figs. 21b and 22b. It does not reproduce the authors&rsquo; finite-element solver or have the raw SEM stack. The local map is a separate approximation.</p>
+                        <p><a href="https://doi.org/10.1007/s10237-026-02090-6">Li, Katsamenis &amp; Limbert &middot; 2026</a></p>
+                    </div>
+                </section>
+                <section data-evidence="volume" hidden>
+                    <div><canvas id="mxOrientation" width="600" height="600" role="img" aria-label="Directional fourth moments from a slab of Ueda's movie. Brighter tiles have greater axial alignment."></canvas></div>
+                    <div>
+                        <h2>From optical sections to a load map</h2>
+                        <p id="mxSlabInfo"></p>
+                        <p>We estimate directions from changes in cyan texture in three dimensions. Bright tiles have a larger average fourth power of the tangent component along the pull. This captures directional reinforcement, not the mass of collagen.</p>
+                        <p>In 1C, these tiles redistribute the nominal load. In 1A every tile starts with the same stress. The main scan shows a single original movie section, not the computed map.</p>
+                        <p><a href="https://doi.org/10.1038/s41598-019-47213-5">Ueda et al. &middot; Movie 1</a></p>
+                        <button id="mxOpenVolume"><svg><use href="#cube"/></svg>Open this load in 3D</button>
+                    </div>
+                </section>
+                <section data-evidence="cells">
+                    <div>
+                        <h2>Selected candidate &middot; observed counts</h2>
+                        <p id="mxCellID"></p>
+                        <div id="mxCounts"></div>
+                        <button id="mxCellExport"><svg><use href="#download"/></svg>Export field CSV</button>
+                    </div>
+                    <div>
+                        <h2>Which cells are included?</h2>
+                        <p id="mxFieldInfo"></p>
+                        <p>After excluding objects with fewer than 20 transcripts, we flag PDGFRA with SFRP2, CCDC80 or C1R, or co-detection of SFRP2 and CCDC80. These are candidate fibroblasts, not atlas-assigned identities. Zero means no detection.</p>
+                        <p>With RNA weighting on, COL1A1 share weights synthesis and TGFBR2 share sets a response lag. With it off, cells get equal weights and a common lag. Neither setting turns RNA counts into measured protein.</p>
+                        <p><a href="https://doi.org/10.1038/s41588-026-02552-8">Restrepo et al. &middot; 2026</a> &middot; <a href="https://doi.org/10.6019/S-BIAD2376">S-BIAD2376</a></p>
+                    </div>
+                </section>
+                <section data-evidence="tissue" hidden>
+                    <div>
+                        <h2>Compare with human skin</h2>
+                        <p>Step 30, before repair. These older-group observations from Varani were not used to set the damage dose.</p>
+                        <table><thead><tr><th>Readout</th><th>Older skin</th><th>Model</th></tr></thead><tbody id="mxCheck"></tbody></table>
+                        <p>Contact is a boundary fraction. Spreading and procollagen are relative to younger skin. The model uses proxies, not tissue concentrations. This comparison cannot diagnose cell age.</p>
+                        <p><a href="https://doi.org/10.1016/j.jid.2026.07.028">Quan et al. &middot; 2026</a> &middot; <a href="https://doi.org/10.2353/ajpath.2006.051302">Varani et al. &middot; 2006</a></p>
+                    </div>
+                    <div>
+                        <h2>Whole-dermis tensile response</h2>
+                        <select id="mxSample" aria-label="Zhou tensile specimen"></select>
+                        <p id="mxZhou"></p>
+                        <p id="mxTransfer"></p>
+                        <p>This last step assumes stress scales with retained load-bearing support. It is a one-way projection, not a measured injury or repair. The specimen does not set cell age or drive the feedback loop.</p>
+                        <p><a href="https://doi.org/10.1007/s10237-023-01813-3">Zhou et al. &middot; Table S1</a> &middot; <a href="#collagen">Original test &rarr;</a></p>
+                    </div>
+                </section>
+                <p class="mx-credits">Images and spatial extracts adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cross-study pairing, cell responses and repair effects are simulations, not evidence of human rejuvenation.</p>
+            </article>
+        </section>
+
+        <section id="tensor" hidden>
+            <div class="page-title">
+                <div>
+                    <h1>Load collagen in 3D</h1>
+                    <p id="txSource"></p>
+                </div>
+                <div class="actions">
+                    <button id="txReset"><svg><use href="#reset"/></svg>Reset</button>
+                    <button id="txCycle" class="primary"><svg><use href="#play"/></svg>Cycle load</button>
+                </div>
+            </div>
+            <div class="tx-toolbar">
+                <select id="txTexture" aria-label="Collagen microscopy template">
+                    <option value="stack">Ueda &middot; 3D dermis</option>
+                    <optgroup label="Planar microscopy">
+                        <option value="slice">Ueda &middot; optical section</option>
+                        <option value="afm0">He &middot; younger AFM</option>
+                        <option value="afm1">He &middot; older AFM</option>
+                        <option value="stain0">He &middot; younger bundles</option>
+                        <option value="stain1">He &middot; older bundles</option>
+                        <option value="huang">Huang &middot; AFM</option>
+                        <option value="sokol">Sokol &middot; skin SEM</option>
+                        <option value="li">Li &middot; SEM section</option>
+                        <option value="shg10">Zhou &middot; S22 at 10%</option>
+                        <option value="shg15">Zhou &middot; S22 at 15%</option>
+                        <option value="shg30">Zhou &middot; S22 at 30%</option>
+                        <option value="shg40">Zhou &middot; S22 at 40%</option>
+                    </optgroup>
+                </select>
+                <select id="txSignal" aria-label="Volume rendering">
+                    <option value="both">Both signals</option>
+                    <option value="shg">Collagen only</option>
+                    <option value="tension">Fiber tension</option>
+                </select>
+                <div class="mode-row" id="txMatch" role="group" aria-label="Compare matrices at">
+                    <button aria-pressed="true" data-match="load">Equal load</button>
+                    <button aria-pressed="false" data-match="strain">Equal strain</button>
+                </div>
+                <button id="txCamera">Reset view</button>
+                <label class="switch"><input id="txGhost" type="checkbox" checked>Original outline</label>
+            </div>
+            <div class="tx-states" id="txStates"></div>
+            <p id="txHint"></p>
+            <div class="tx-panel panel">
+                <div id="txPresets" role="group" aria-label="Deformation presets">
+                    <button data-preset="x">Pull X</button><button data-preset="y">Pull Y</button><button data-preset="z">Pull Z</button>
+                    <button data-preset="biaxial">Biaxial</button><button data-preset="compression">Compress</button>
+                    <button data-preset="xy">Shear XY</button><button data-preset="xz">Shear XZ</button>
+                    <button data-preset="yz">Shear YZ</button><button data-preset="mixed">Mixed</button>
+                </div>
+                <div class="tx-ramp">
+                    <button id="txZero">Unload</button>
+                    <input id="txAmount" type="range" min="0" max="100" step="0.1" value="100" aria-label="Intact loading path progress">
+                    <button id="txFull">Full load</button>
+                    <output for="txAmount" id="txPercent"></output>
+                </div>
+                <div id="txInputs"></div>
+                <p id="txCompare"></p>
+            </div>
+            <div class="section-title">
+                <h2>Tensor components</h2>
+                <select id="txQuantity" aria-label="Tensor to display">
+                    <option value="F">Deformation gradient F</option>
+                    <option value="E" selected>Green&ndash;Lagrange strain E</option>
+                    <option value="sigma">Cauchy stress / reference modulus</option>
+                </select>
+            </div>
+            <div class="tx-states" id="txTables"></div>
+            <p id="txExplain"></p>
+            <p>One scan or flat image supplies texture for all three states. Model support comes from <a href="#matrix">Matrix rescue</a>, not from the donor&rsquo;s age. The images are affine warps, not recorded tissue under load. The extra test does not change the cells or imply tissue failure. <a href="#model">Equations &amp; sources &rarr;</a></p>
+        </section>
+
+        <section id="fatigue" class="sk" hidden>
+            <div class="page-title">
+                <div><h1>Collagen fatigue &amp; repair</h1>
+                    <p>One human dermis scan. 20 simulated load cycles, four repair strategies, then 10 more cycles.</p></div>
+                <div class="sk-selects">
+                    <label>Peak stretch<select id="ftLoad"><option value="15">15%</option><option value="25" selected>25%</option></select></label>
+                    <label>Pull direction<select id="ftAxis"><option value="x">Image X</option><option value="y" selected>Image Y</option></select></label>
+                    <label>Hotspot cutoff<select id="ftCut"><option value="5">+5%</option><option value="8">+8%</option><option value="10" selected>+10%</option><option value="12">+12%</option><option value="15">+15%</option></select></label>
+                </div>
+            </div>
+            <article class="panel sk-box ft-main">
+                <div class="between">
+                    <div><div class="sk-kicker">Simulated peak loads &middot; 576 regions</div><h2 id="ftPhase"></h2></div>
+                    <div class="mode-row" id="ftJumps" role="group" aria-label="Fatigue checkpoints">
+                        <button>Start</button><button>Damaged</button><button>Repair</button><button>+10 cycles</button>
+                    </div>
+                </div>
+                <div class="ft-transport">
+                    <button class="primary" id="ftPlay">Play cycles</button>
+                    <input type="range" id="ftStep" min="0" step="1" aria-label="Completed cycles and repair checkpoint">
+                    <output id="ftStepLabel" for="ftStep"></output>
+                </div>
+                <div id="ftCards" role="group" aria-label="Select repair and patch on the original section"></div>
+                <div class="between ft-map-controls">
+                    <label>Map <select id="ftMap"><option value="strain">Axial strain</option><option value="change">Hotspot changes</option><option value="mass">Mass lost</option><option value="tv">Direction shift</option></select></label>
+                    <label>Sections <select id="ftBand"></select></label>
+                    <div id="ftKey"></div>
+                    <span id="ftThreshold"></span>
+                </div>
+                <p id="ftHeadline"></p>
+            </article>
+            <div class="ft-analysis">
+                <article class="panel sk-box">
+                    <div class="between"><h2>Across the volume</h2>
+                        <select id="ftMetric" aria-label="History metric">
+                            <option value="hot">Hotspot count</option><option value="peak">Peak strain (%)</option>
+                            <option value="p95">95th percentile strain (%)</option><option value="stress">Stress vs start (%)</option>
+                            <option value="mass">Remaining mass (%)</option><option value="tv">Direction shift (%)</option>
+                        </select>
+                    </div>
+                    <svg id="ftChart" class="data-plot" role="img" aria-label="History by completed load cycles"></svg>
+                    <div id="ftLegend"></div>
+                    <p>Each point is a peak-load test after the indicated number of releases. Repair happens once, between the two readings at cycle 20. Play shows successive peaks, not continuous motion.</p>
+                </article>
+                <article class="panel sk-box ft-inspect">
+                    <div class="between"><span class="sk-kicker">Selected region</span><button id="ftPeak">Find peak</button></div>
+                    <h2 id="ftLocation"></h2>
+                    <div id="ftStatus"></div>
+                    <div id="ftLocal"></div>
+                    <button id="ftVolume" class="primary">Inspect in 3D &rarr;</button>
+                    <p>Each map overlays the same original section with simulated band averages. Counts, peak strain and stress summarize all 576 regions. Select a square to inspect it. The colors are not observed damage.</p>
+                </article>
+            </div>
+            <article class="panel sk-box ft-results">
+                <div class="between"><h2>Hotspots lost and gained</h2><button id="ftExport">Export regions</button></div>
+                <div class="ft-scroll"><table><thead><tr><th>State</th><th>Hot</th><th>Cleared</th><th>New</th><th>Peak strain</th><th>95th percentile</th><th>Stress vs start</th><th>Mass left</th><th>Direction shift</th></tr></thead>
+                    <tbody id="ftRows"></tbody></table></div>
+                <p id="ftBasis"></p>
+                <p><b>How to read this:</b> Fewer strain hotspots can reflect a weaker network. Compare mean nominal stress at the same imposed stretch. 100% means the original model response, not a clinical target.</p>
+                <p><b>What changes:</b> Stretched collagen families progressively lose simulated mass. Quantity restores the amount in each region but keeps the damaged directional mix. Architecture restores the scan&rsquo;s directional mix at the remaining mass. Restoring both returns the initial model by construction. Elastic-fiber reinforcement stays at 0.25.</p>
+                <p>These are precomputed finite-element simulations on one already extended specimen, not measured fatigue or treatment effects. The assumed degradation law is not calibrated to human aging. <a href="#model">Methods</a> &middot; <a href="#fibers">Quantity vs quality</a> &middot; <a href="#volume">Original volume</a></p>
+                <a class="credit" href="https://doi.org/10.1038/s41598-019-47213-5" target="_blank" rel="noopener">Ueda et al. (2019), Supplementary Movie 1 &middot; downsampled, mapped and modeled &middot; CC BY 4.0</a>
+            </article>
+        </section>
         <section id="volume" hidden>
             <div class="page-title">
                 <div>
-                    <h1>Inside the reticular dermis</h1>
-                    <p>Rotate a human collagen network, then cut through 192 microscope sections to follow the bundles in depth.</p>
+                    <h1>Skin collagen in 3D</h1>
+                    <p><span id="mechIntro">Compare uniform stretch with a 3D finite-element model of one human dermis scan.</span>
+                        <button id="mechJump" hidden>Inspect strain map &darr;</button></p>
                 </div>
                 <div class="actions">
                     <button id="stackReset"><svg><use href="#reset"/></svg>Reset</button>
-                    <button class="primary" id="stackScan"><svg><use href="#play"/></svg>Scan depth</button>
+                    <button id="stackScan"><svg><use href="#play"/></svg>Scan depth</button>
+                    <button class="primary" id="skinPullPlay"><svg><use href="#play"/></svg>Play stretch</button>
                 </div>
+            </div>
+            <div class="panel between" id="ftPinned" hidden>
+                <span id="ftPinnedText"></span><a href="#fatigue">Back to fatigue &amp; repair</a>
+                <button id="ftRelease">Return to single load</button>
             </div>
             <div class="workspace stack-layout">
                 <div class="panel viewer">
@@ -222,6 +869,7 @@
                         <img id="stackAtlas" src="sources/dermis-atlas.jpg" hidden alt="">
                         <canvas id="stackCanvas" tabindex="0" aria-label="Volume of human dermis. Drag or use arrows to rotate, scroll or use plus and minus to zoom. Home resets."></canvas>
                         <canvas id="largePlane" width="224" height="224" aria-label="Selected optical section" hidden></canvas>
+                        <canvas id="largeReference" width="224" height="224" aria-label="Reference optical section" hidden></canvas>
                         <svg id="stackOutline" aria-hidden="true"></svg>
                         <div class="overlay upper">
                             <label class="glass select">
@@ -231,11 +879,32 @@
                                     <option value="tpaf">Elastic fibers</option>
                                 </select><svg><use href="#down"/></svg>
                             </label>
+                            <button class="glass" id="stackCompare" aria-pressed="false">Compare +15%</button>
                             <button class="glass" id="stackOrbit" aria-pressed="false">Orbit</button>
                             <button class="glass" id="stackExpand" aria-label="Expand viewer"><svg><use href="#expand"/></svg></button>
                         </div>
                         <div class="overlay stack-key"><span>Collagen &middot; SHG</span><span>Elastic fibers &middot; TPAF</span><b id="stackMode"></b></div>
+                        <div id="skinState">Original scan</div>
+                        <div id="stackModelLabel" hidden></div>
                         <div id="stackStatus" role="status">Preparing volume&hellip;</div>
+                    </div>
+                    <div class="mech-controls">
+                        <div id="mechMode" class="mode-row" role="group" aria-label="Deformation law">
+                            <button value="uniform">Uniform</button><button value="image">Image-based</button>
+                        </div>
+                        <label class="switch" id="mechOverlayLabel"><input type="checkbox" checked id="mechOverlay">Strain grid</label>
+                        <label id="mechCompareLabel">Compare with
+                            <select id="mechBase"><option value="uniform">Uniform</option><option value="scan">Original scan</option></select>
+                        </label>
+                    </div>
+                    <div class="stack-timeline skin-pull">
+                        <label for="skinPull">Added stretch <output id="pullNumber" for="skinPull">0%</output></label>
+                        <input id="skinPull" type="range" min="0" max="30" value="0" step="0.1">
+                        <div id="pullAxis" class="mode-row" role="group" aria-label="Pull direction in the original section">
+                            <button data-axis="x" aria-pressed="true" aria-label="Pull along image X">&harr; X</button>
+                            <button data-axis="y" aria-pressed="false" aria-label="Pull along image Y">&varr; Y</button>
+                        </div>
+                        <button id="pullReference" aria-pressed="false" disabled>View original</button>
                     </div>
                     <div class="stack-timeline">
                         <label for="stackDepth">Cut to section <output id="stackNumber" for="stackDepth"></output></label>
@@ -248,14 +917,19 @@
                 </div>
                 <aside class="panel stack-tools">
                     <div class="between">
-                        <h2>Optical section</h2>
+                        <h2>Original section</h2>
                         <span>633 &times; 633 &micro;m</span>
                     </div>
-                    <button id="stackSlice" aria-label="Enlarge the original merged optical section" aria-pressed="false">
+                    <button id="stackSlice" aria-label="Switch to optical section" aria-pressed="false">
                         <canvas id="stackPlane" width="224" height="224"></canvas>
                         <svg><use href="#expand"/></svg>
                     </button>
-                    <small id="stackSliceHint">Original colors &middot; Select to enlarge</small>
+                    <small id="stackSliceHint">Original colors &middot; Select for 2D</small>
+                    <div class="skin-alignment">
+                        <b>2D collagen texture &middot; whole section</b>
+                        <div><span>Scan</span><i><i id="baseBar"></i></i><output id="baseShare"></output></div>
+                        <div><span>Uniform</span><i><i id="modelBar"></i></i><output id="modelShare"></output></div>
+                    </div>
                     <label for="stackCutoff">Signal threshold <output for="stackCutoff"></output></label>
                     <input type="range" min="10" max="85" value="40" id="stackCutoff">
                     <label for="stackZoom">Magnification <output for="stackZoom"></output></label>
@@ -263,7 +937,88 @@
                     <p id="volumeHint">Drag to rotate and scroll to zoom. Raise the threshold to isolate brighter structures. The section preview always shows both signals.</p>
                 </aside>
             </div>
-            <p class="fit-text">This is biaxially extended, cleared human skin from a different study, not S22 or an aging sequence. Depth follows the published movie. Brightness is not a measurement of collagen mass.</p>
+            <article class="panel sk-box" id="mechLab" hidden>
+                <div class="between mech-head">
+                    <div><span class="sk-kicker">Image-based mechanics &middot; simulated</span>
+                        <h2>Where does the tissue stretch most?</h2></div>
+                    <div class="actions">
+                        <label>Elastic-fiber weight <select id="mechWeight"></select></label>
+                        <button id="mechExport">Export 576 regions</button>
+                    </div>
+                </div>
+                <div class="mech-layout">
+                    <div>
+                        <div class="between"><b id="mechAxis">Axial strain (%)</b><label>Sections <select id="mechBand"></select></label></div>
+                        <div id="mechMap" role="group" aria-label="Select a simulated region, axial strain in percent"></div>
+                        <div class="mech-key"><span>Less</span><i></i><span>More</span></div>
+                        <p id="mechKey"></p>
+                    </div>
+                    <div>
+                        <p id="mechSummary" aria-live="polite"></p>
+                        <div id="mechExtremes"><button id="mechLow"></button><button id="mechPeak"></button></div>
+                        <div class="between"><h2 id="mechLocation"></h2><button id="mechLocate">View in scan &uarr;</button></div>
+                        <div id="mechNumbers"></div>
+                        <p id="mechEnergy"></p><p id="mechChecks"></p>
+                        <p>Collagen weight starts at 1. Turning off elastic-fiber reinforcement removes only its mechanical contribution, not the signal. Colors show simulated strain, not measured damage. <a href="#fatigue">Compare fatigue and repair &rarr;</a> &middot; <a href="#model">How it works</a></p>
+                    </div>
+                </div>
+            </article>
+            <p class="fit-text">Zero is the already extended, cleared tissue. The dashed outline marks the scan size. The 2D bars and texture profiles compare the scan to uniform stretch only. Image-based loads use precomputed equilibrium solutions in 1% steps.</p>
+            <div class="section-title">
+                <h2>Follow one patch through depth</h2>
+                <div class="actions"><output id="texRegion"></output><button id="texWhole">Whole field</button><button id="texReturn">View in scan &uarr;</button></div>
+            </div>
+            <article class="panel sk-box">
+                <div class="tex-planes">
+                    <div>
+                        <div class="between"><b id="texMapTitle">XY &middot; Original section</b><span id="texSection"></span></div>
+                        <div id="texMap" class="tex-plane">
+                            <canvas id="texFace" width="224" height="224" aria-hidden="true"></canvas>
+                            <div id="texGrid" role="group" aria-label="Select a patch on the original section"></div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="texHeat">Map excess agreement</label>
+                        <p id="texHeatKey" hidden>Same-position score minus independent score. Teal (+) is above the reference, orange (&minus;) below. Darker colors show larger differences.</p>
+                    </div>
+                    <div class="tex-sides">
+                        <div>
+                            <div class="between"><b>XZ &middot; Side</b><span id="texY"></span></div>
+                            <div class="tex-plane">
+                                <canvas id="texXZ" width="224" height="192" tabindex="0" aria-label="XZ section. Left and right change X patch, up and down change depth."></canvas>
+                                <i></i>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="between"><b>YZ &middot; Side</b><span id="texX"></span></div>
+                            <div class="tex-plane">
+                                <canvas id="texYZ" width="224" height="192" tabindex="0" aria-label="YZ section. Left and right change Y patch, up and down change depth."></canvas>
+                                <i></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tex-details">
+                        <div class="between"><span class="sk-kicker">3D texture estimates</span><span id="texBand"></span></div>
+                        <h2 id="texPull"></h2>
+                        <div id="texStats"></div>
+                        <h2>Do the directions agree?</h2>
+                        <div id="texPair"></div>
+                        <p>1 means parallel and 0 means perpendicular. The comparison pairs positions independently inside the same patch. This does not measure physical attachment.</p>
+                    </div>
+                </div>
+                <p>Choose a square in XY, or select a point in a side view to move through the scan. These are unstretched views of the same atlas. The horizontal line marks the current section. Each patch is about 106 &times; 106 &micro;m.</p>
+            </article>
+            <article class="panel sk-box tex-profile">
+                <div class="between">
+                    <h2>Depth profile</h2>
+                    <div class="mode-row" id="texMetric" role="group" aria-label="Depth profile measurement">
+                        <button value="scan" aria-pressed="true">Scan</button><button value="model" aria-pressed="false">Uniform</button>
+                        <button value="pair" aria-pressed="false">Agreement</button>
+                    </div>
+                </div>
+                <div class="between"><p id="texUnit"></p><div id="texLegend"><span></span><span></span></div></div>
+                <svg id="texProfile" class="data-plot" role="slider" tabindex="0" aria-label="Depth band. Arrow keys select a band." aria-valuemin="1" aria-valuemax="16"></svg>
+                <p>Select a point to inspect its 12-section band. Depth is relative to the first image, assuming 2 &micro;m spacing. All bands come from one specimen. The movie&rsquo;s merged colors, contrast, seams and fading can affect these estimates.</p>
+            </article>
+            <p class="fit-text">The texture profiles are geometric estimates, not measured stiffness, elastic recoil or aging. <a href="#model">Methods</a> &middot; <a href="#tensor">Test 3D loads</a> &middot; <a href="#fibers">Compare collagen quantity and quality &rarr;</a></p>
             <a class="credit" href="https://doi.org/10.1038/s41598-019-47213-5" target="_blank" rel="noopener">Ueda et al. (2019) &middot; Supplementary Movie 1, downsampled and volume-rendered &middot; CC BY 4.0</a>
         </section>
         <section id="sandbox" hidden>
@@ -590,12 +1345,44 @@
         <section id="model" hidden>
             <div class="page-title"><h1>Methods &amp; evidence</h1></div>
             <article class="panel notes">
+                <h2><a href="#quality">Skin quality</a> &middot; reference groups</h2>
+                <p>Supplementary Table 1 of the Hamburg studies by Roessle and Kerscher on <a href="https://doi.org/10.1111/jocd.16773">firmness and hydration</a>, <a href="https://doi.org/10.1111/jocd.70383">surface evenness</a> and <a href="https://doi.org/10.1111/jocd.70373">skin glow</a>, adapted under CC BY 4.0. We retain the instrument units, group means, SDs, sample sizes and quartiles where provided. The groups may overlap across publications; we do not join subjects or infer individual percentiles. A color or gloss reading is not a rating of appearance.</p>
+                <h2><a href="#calibration">Wrinkle calibration</a> &middot; matched human measurements</h2>
+                <p>We fit standardized ranks from <a href="https://doi.org/10.3390/cosmetics13010004">Fan et al., Fig. 1a</a> and reproduce the eye-corner models in <a href="https://doi.org/10.1007/s13555-026-01931-7">Zhang et al., Table 2</a>. Neither source releases individual records. Optical contrast and mechanical recoil are not direct measurements of fiber architecture or integrity. <a href="https://doi.org/10.1111/jocd.70354">Yang et al., Tables 3&ndash;5</a> allow a separate check of age confounding.</p>
+                <p>We use the <a href="https://doi.org/10.1371/journal.pone.0249506.s002">Mongolian survey workbook</a> to fit logistic models for eye-wrinkle width category 4 or 5. Each region is held out once. The age-only, moisture, elasticity and combined models use the same records. The age-interaction analysis was added after exploring the data. <a href="https://doi.org/10.3389/fragi.2023.1304705">Myers et al.</a> provide separate subject-matched hydration checks. No group means, donors, devices or endpoints were joined between studies. None of these studies measures a response to simulated restoration.</p>
+                <h2><a href="#fibers">Collagen quantity vs quality</a> &middot; model assumptions</h2>
+                <p>The <a href="#fiberdata">human specimen test</a> compares ordinary least squares predictions of E2 or maximum stress with and without collagen thickness, 3D orientation index and main angle. Each specimen is held out once. MAE is the mean absolute error; RMSE weights large errors more heavily. Removing each specimen and repeating the whole comparison checks sensitivity. This range is not a confidence interval. No simulated parameters are fitted here.</p>
+                <p>The network view shows the chosen endpoint and a separate instantaneous strain during playback. Gold fibers brighten with recruitment under the projected strain. The driver chart holds density fixed. It compares editing one property alone with its average contribution across all edit orders (Shapley allocation). These are consequences of the assumed equations, not measured effects.</p>
+                <p>In this separate experiment, the starting density and directions use <a href="https://doi.org/10.1007/s10237-023-01813-3">Zhou et al.</a> S22 thigh data (Table S1 and Fig. 6, 10% stretch). The other inputs and response laws are hypotheses. A density change scales the amount of the same network at fixed volume. Architecture changes redistribute angles, interruptions, crosslinks, slack and elastic coupling. Replacement removes and deposits equal amounts; the remaining broken fraction is initial fragmentation times exp(&minus;turnover &times; cell capacity &times; steps).</p>
+                <p>Each angular bin carries tension only above its slack strain. The cyclic test uses the secant modulus at the imposed strain or equilibrium strain under the imposed stress. The drag switch removes the assumed crosslink contribution to viscosity and fatigue, not stiffness. Matching means equal stress at 15% strain along the chosen axis, not identical relaxation curves. The sag proxy uses normalized vertical stress 0.04.</p>
+                <p>For the separate cheek calculation, geometric mean stiffness along X and Y at 15% strain sets surface support and recoil. Mean peak-to-trough fold depth and RMS height are area-weighted over the entire resting mesh, including unfolded regions. Rotating the test axis changes tensile outcomes, not the pose or vertical load. These surfaces do not calibrate a clinical treatment effect.</p>
+                <h2>Recovery and facial mechanics</h2>
+                <p>The simulated solid combines an elastic spring K and a Maxwell branch G with internal strain q: stress = K e + G(e &minus; q) and dq/dt = (e &minus; q)/tau. Stress-free recovery has half-time ln(2) tau (K+G)/K. Both moduli can soften between cycles. Viscous loss integrates G tau (dq/dt)&sup2;, separately from energy lost to softening. No clinical time constants were fitted.</p>
+                <p><a href="https://doi.org/10.1098/rsif.2024.0794">Rupani et al.</a> tracked surfaces using digital image correlation. We use finite triangles from rest and the held expression (trials 1 and 5 in numeric image order), after rigid motion removal. For pp0B smile and pout, interpreting the trial numbers this way rather than as stored array positions is our assumption. We keep extreme values, including possible tracking artifacts. In the illustrative wrinkle model, compression beyond an assumed hydration- and collagen-dependent threshold creates a fold. Its amplitude relative to wavelength is the square root of excess compression divided by pi. We orient waves using the local minor strain axis. The wavelength, pattern and recovery are not observations.</p>
+                <p>The rejuvenation scenarios change model inputs only. Each turnover step adds 0.055 times cellular capacity times (0.4 + 0.6 times collagen) times remaining capacity for collagen, and removes 1.8% of collagen. These rates are hypotheses, not calendar-time predictions. The 3D cutaway is a schematic, not a biopsy.</p>
+                <h2><a href="#tensor">3D loads</a> &middot; simulated deformation</h2>
+                <p>All three states use the same template and a separate virtual load test. The solid matrix is compressible neo-Hookean with tension-only fiber reinforcement. The intact reference shear modulus is one; the coefficients are not fitted to human samples. The load is the derivative of stored energy along the chosen loading path, not a measured force or equal Cauchy stress. If matching hits a deformation limit, we report the actual load instead.</p>
+                <p>F maps a material vector to its deformed vector. Strain E = (F<sup>T</sup>F &minus; I)/2, J = det F is the volume ratio, and Cauchy stress is (dW/dF)F<sup>T</sup>/J. Tensile presets preserve volume up to rounding; editing the diagonal controls independently allows volume change. Plane templates use in-plane texture estimates and cannot provide out-of-plane fiber orientations.</p>
+                <h2><a href="#matrix">Matrix rescue</a> &middot; a cross-study hypothesis</h2>
+                <p>Two runs use identical cell positions, RNA counts and response rules. At step 1 the scaffold loses occupied volume and optionally gains gaps. At step 31 only the repair run regains the chosen fraction of its current deficits. Compare both runs at step 80. Steps have no calendar duration.</p>
+                <p>Each 633 &micro;m field is divided into 12 &times; 12 neighborhoods. Local stress weights come from a different donor&rsquo;s depth scan. Nine cyclic offsets test the unknown spatial correspondence. Their range is not a confidence interval. No anatomical registration, cell lineage or age trajectory is inferred.</p>
+                <p>Let m be occupancy relative to 90% and k = m &times; (1 &minus; gap fraction) / 0.88. With intact nominal stress u in units of 1 MPa, normalized support is k(1 + u)/(1 + ku). We multiply support by 78% for contact and square it for two-sided spreading. These mappings and time constants are assumptions.</p>
+                <p>Fast and slow responses approach spreading and stand in for YAP/TAZ and TGF-&beta;/Smad, respectively. Their mean regulates synthesis. Less spreading also increases a modeled degradation drive. With feedback disabled both signals stay at one regardless of damage. A positive rescue effect tests the equations, not the truth of those assumptions.</p>
                 <h2>Human collagen &middot; what was measured</h2>
                 <p><a href="https://doi.org/10.1371/journal.pone.0292791" target="_blank" rel="noopener">He et al. (2023)</a> imaged sun-protected hip skin from younger and older donors. The two microscopy examples are cropped from Fig. 1A and 1D. The plotted roughness values are digitized from the six dots in each group in Fig. 1F, not raw height maps. The layer selector changes the plot only. The authors imaged dried sections; their measurements do not directly describe living, hydrated skin.</p>
                 <p><a href="https://doi.org/10.1007/s10237-023-01813-3" target="_blank" rel="noopener">Zhou et al. (2024)</a> measured collagen structure and tensile mechanics of 24 thigh dermis specimens. The donor ages, collagen metrics and mechanical parameters come from <a href="https://media.springernature.com/original/springer-static/esm/art%3A10.1007%2Fs10237-023-01813-3/MediaObjects/10237_2023_1813_MOESM1_ESM.pdf" target="_blank" rel="noopener">supplementary Table S1</a>. Thickness uncertainty is the reported standard error. The SHG frames are cropped from Fig. 6A and the approximate orientation indices come from the red markers of Fig. 6D. Both articles are <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
                 <p>For the bundle test we use the reported mean and standard error in the Results text accompanying Fig. 2. The paper's percentage wording is inconsistent with those means, so the display uses the numbers with units. The probe measures local resistance to indentation, while the tensile moduli describe stretching separate skin specimens. Do not convert one into the other.</p>
                 <h2>Depth scan &middot; a separate human specimen</h2>
                 <p><a href="https://doi.org/10.1038/s41598-019-47213-5" target="_blank" rel="noopener">Ueda et al. (2019)</a>, Supplementary Movie 1, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We reduced all 192 frames to 224 &times; 224 pixels each and stacked them in movie order. The volume uses the reported 633 &micro;m field width and assumes consecutive sections follow the study's 2 &micro;m acquisition interval. Absolute depth is unknown. The cyan and red displays approximate the authors' merged colors, not independent raw channels. The brightness threshold and opacity are display choices; this is not a segmentation or a model of fiber connections.</p>
+                <h2>Skin collagen &middot; added stretch</h2>
+                <p><a href="#fatigue">Fatigue and repair</a> uses the same mesh with 15% or 25% peak X or Y displacement and 0.25 elastic-fiber weight. Each load returns to zero added strain. At release, multiply each collagen direction&rsquo;s mass by exp(&minus;0.02 &times; mean[max(0, (fiber extension &minus; 0.05)/0.10)&sup2;]) over eight integration points. Re-solve force balance after each change. This assumed law removes mass preferentially from stretched families. Unloading is elastic with no permanent set; no biological timescale is inferred.</p>
+                <p>After 20 cycles restore each region&rsquo;s original total weight, normalized directional mixture, both or neither. Repeat 10 cycles. Direction shift is half the sum of absolute changes in normalized family fractions. Hotspots are elements whose mean axial strain strictly exceeds the applied strain times 1 plus the chosen relative margin. The cutoff is descriptive, not an injury threshold. These are not measured collagen quantities, segmented fibers, healing or participant outcomes.</p>
+                <p>The <a href="#volume">image-based model</a> uses 576 trilinear hexahedra with shared nodes. We summarize the SHG and TPAF directions as up to 13 undirected families per signal per region. Their relative weights are normalized separately. A compressible neo-Hookean matrix and tension-only fibers give a nonlinear elastic response. Collagen weight 1 and elastic-fiber weights 0, 0.25 or 0.5 are assumptions, not measurements of amount or function.</p>
+                <p>All six outer faces follow the uniform deformation. Interior displacements minimize energy locally at each 1% step from 0 to 30% in X or Y. The offline file contains these equilibria, not measured loaded frames. The grid and map show the regional average of F<sub>aa</sub> &minus; 1 along pull axis a. Stress is nominal P<sub>aa</sub> in reference shear units. Energy is stored energy per reference volume in the same units. The residual is the free-node force norm divided by the total nodal force norm, before output rounding. The 2D view projects a deformed sheet; the 3D view samples the displaced volume.</p>
+                <p>The linked XY, XZ and YZ views sample the same unstretched atlas. For the 3D profile we estimate texture directions separately from cyan and red using the least-changing axis of a local structure tensor (2.5 &micro;m smoothing, 6 &micro;m neighborhood, skipping mosaic joins). We weight by the gap between the smallest two eigenvalues and count directions within 30&deg; of the chosen axis, before and after simulated stretch. This is not the whole-section 2D estimate.</p>
+                <p>Agreement is mean squared cosine between the two directions at the same location, weighted by the geometric mean of their directional weights. The independent reference uses all pairs within each patch with the same marginal weights. These scores use the scan only. A higher matched score can reflect shared image artifacts, not necessarily biological coupling.</p>
+                <p>The original Ueda scan was already extended in two directions. Zero added stretch means that scan, not relaxed skin. The control adds a hypothetical uniaxial stretch along image X or Y. For added strain e, the pulled dimension scales by 1 + e and both other dimensions by 1 / &radic;(1 + e), preserving volume. These are assumed displacements, not a measurement of elastic modulus, force or age. The entire image deforms together, including the elastic fiber signal.</p>
+                <p>For the selected section we estimate texture directions perpendicular to the local cyan brightness gradient, skipping the image border and mosaic seams. The bars show the share of squared gradient strength within 30&deg; of the pull, before and after rotating those directions by the assumed stretch. We keep the original weights. This is a 2D image statistic, not 3D fiber tracking, the published S22 analysis, or evidence of damage or repair. The display threshold has no effect on this calculation.</p>
                 <h2>Fiber alignment &middot; specimen S22</h2>
                 <p>We read the in-plane direction curves in Zhou Fig. 6B at 5&deg; intervals, normalize each distribution and count the share within 30&deg; of the pull (0&ndash;30&deg; and 150&ndash;180&deg;). This is our summary of the plotted signal, not a count of distinct fibers. The 30&deg; cutoff is a convention. The separate 3D orientation index is read from Fig. 6D; the article text and plot give slightly different values.</p>
                 <p>At strain x, the horizontal stretch relative to the first image is (1 + x)/1.10. The model applies that same stretch everywhere. Width either stays fixed or shrinks by the inverse square root of the horizontal stretch, assuming equal contraction in width and thickness at constant volume. We transform the 10% directions only. Later measurements are comparisons, not inputs. Differences can reflect nonuniform deformation, imaging and figure-reading error. These images do not track individual fibers in 3D.</p>
@@ -647,6 +1434,8 @@
             </article>
         </section>
     </main>
-    <footer class="wrap"><span>Rheos &nbsp; / &nbsp; <span id="labName">Aging and longevity</span></span><span id="modelSize"></span></footer>
+    <footer class="wrap"><span>Rheos &nbsp; / &nbsp; <span id="labName">Skin quality</span></span><span id="modelSize"></span>
+        <div class="sk-links"><a href="#model">Methods</a><a href="#sandbox">Sandbox</a><a href="#longevity">Survival</a><a href="#simulator">Fluid</a></div>
+    </footer>
 </body>
 </html>

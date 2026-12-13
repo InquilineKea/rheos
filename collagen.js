@@ -46,6 +46,40 @@ const Collagen = (() => {
         }, 0) / total;
     }
 
+    // A relative uniaxial stretch with equal transverse contractions preserves
+    // volume. Its reference is set by the caller, not by the donor's age.
+    function skinStretch(strain, axis) {
+        if (!(strain >= 0 && strain <= 0.30) || !["x", "y"].includes(axis)) {
+            throw new RangeError("Invalid added skin stretch");
+        }
+        const axial = 1 + strain, lateral = 1 / Math.sqrt(axial);
+        return axis === "x" ? [axial, lateral, lateral] : [lateral, axial, lateral];
+    }
+
+    // Estimate in-plane texture directions perpendicular to the cyan image
+    // gradient. Ignore the two join lines in each direction of the 3x3 mosaic.
+    function sectionDirections(rgba, side) {
+        const x = new Float64Array(180), y = new Float64Array(180);
+        const signal = i => rgba[i * 4 + 1] + rgba[i * 4 + 2];
+        const seam = i => Math.abs(i - side / 3) < 2 || Math.abs(i - 2 * side / 3) < 2;
+        for (let row = 1; row < side - 1; row++) {
+            if (seam(row)) continue;
+            for (let col = 1; col < side - 1; col++) {
+                if (seam(col)) continue;
+                const i = row * side + col;
+                const dx = signal(i + 1) - signal(i - 1);
+                const dy = signal(i + side) - signal(i - side);
+                const weight = dx * dx + dy * dy;
+                if (!weight) continue;
+                const angle = Math.atan2(dx, -dy) * 180 / Math.PI;
+                const bin = Math.floor((angle + 180) % 180);
+                x[bin] += weight;
+                y[(bin + 90) % 180] += weight;
+            }
+        }
+        return { x, y };
+    }
+
     function deformation(initial, strain, width) {
         if (!(strain >= 0.1 && strain <= 0.4)) throw new RangeError("Outside the S22 imaging interval");
         const axial = (1 + strain) / 1.1;
@@ -60,7 +94,7 @@ const Collagen = (() => {
         }));
     }
 
-    return { fit, evaluate, alignedFraction, deformation, alignment };
+    return { fit, evaluate, alignedFraction, deformation, alignment, skinStretch, sectionDirections };
 })();
 
 if (typeof module !== "undefined") module.exports = Collagen;

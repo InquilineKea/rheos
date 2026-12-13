@@ -98,3 +98,26 @@ test("continuous S22 deformation preserves volume in free mode and stops at the 
     assert.throws(() => model.deformation(initial, 0.41, "free"), RangeError);
     assert.throws(() => model.deformation(initial, 0.09, "fixed"), RangeError);
 });
+
+test("skin stretch starts at the scanned geometry and preserves volume on both axes", () => {
+    assert.deepEqual(model.skinStretch(0, "x"), [1, 1, 1]);
+    const [x, y, z] = model.skinStretch(0.30, "x");
+    near(x, 1.3);
+    near(y, z);
+    near(x * y * z, 1);
+    assert.deepEqual(model.skinStretch(0.30, "y"), [y, x, z]);
+    assert.throws(() => model.skinStretch(-0.01, "x"), RangeError);
+    assert.throws(() => model.skinStretch(0.31, "x"), RangeError);
+});
+
+test("dermal section analysis follows cyan ridges, not orthogonal red lines or mosaic seams", () => {
+    const size = 60, rgba = new Uint8ClampedArray(4 * size * size);
+    for (let p = 0; p < size * size; p++) {
+        const x = p % size, y = Math.floor(p / size);
+        rgba[4 * p] = x % 4 < 2 ? 255 : 0;
+        rgba[4 * p + 1] = rgba[4 * p + 2] = 3 * y + 30 * Math.floor(x / 20);
+    }
+    const bins = model.sectionDirections(rgba, size);
+    near(model.alignedFraction(bins.x), 1);
+    near(model.alignedFraction(bins.y), 0);
+});
