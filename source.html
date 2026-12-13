@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rheos | Human collagen and aging</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="collagen-data.js"></script>
+    <script defer src="collagen.js"></script>
+    <script defer src="collagen-view.js"></script>
+    <script defer src="dermal-volume.js"></script>
+    <script defer src="dermis.js"></script>
+    <script defer src="tissue-view.js"></script>
+    <script defer src="tissue.js"></script>
+    <script defer src="life-tables.js"></script>
+    <script defer src="longevity.js"></script>
+    <script defer src="cohort.js"></script>
+    <script defer src="fluid.js"></script>
+    <script defer src="field.js"></script>
+    <script defer src="volume.js"></script>
+    <script defer src="app.js"></script>
+</head>
+<body data-dimension="3">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+        <symbol id="reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+        <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+        <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z"/></symbol>
+        <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="waves" viewBox="0 0 24 24"><path d="M2 5q3-3 6 0t7 0 7 0M2 12q3-3 6 0t7 0 7 0M2 19q3-3 6 0t7 0 7 0"/></symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+        <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></symbol>
+        <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12M3 7l9 5 9-5"/></symbol>
+        <symbol id="sliders-icon" viewBox="0 0 24 24"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h6m4 0h8"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></symbol>
+        <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+        <symbol id="renew" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-8-8M4 4v6h6M18 2q0 5-5 5 5 0 5 5 0-5 5-5-5 0-5-5Z"/></symbol>
+        <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+        <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v17h18M6 15l5-6 4 3 6-8"/></symbol>
+        <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+        <symbol id="flask" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7l-6 9a1.4 1.4 0 0 0 1 2h14a1.4 1.4 0 0 0 1-2l-6-9V3M8 14h8"/></symbol>
+    </svg>
+    <header>
+        <div class="wrap top">
+            <a class="brand" href="#collagen" aria-label="Rheos collagen measurements">
+                <svg viewBox="0 0 40 40" aria-hidden="true">
+                    <defs><clipPath id="circle"><circle cx="20" cy="20" r="19.4"/></clipPath></defs>
+                    <g clip-path="url(#circle)" fill="none" stroke="currentColor" stroke-width="3.6" transform="rotate(-26 20 20)">
+                        <path id="wave" d="M-4 6Q6 -3 20 5T44 5"/>
+                        <use href="#wave" y="6.6"/><use href="#wave" y="13.2"/><use href="#wave" y="19.8"/>
+                        <use href="#wave" y="26.4"/><use href="#wave" y="33"/>
+                    </g>
+                </svg>Rheos
+            </a>
+            <nav aria-label="Workspace">
+                <a href="#collagen" aria-current="page">Collagen</a>
+                <a href="#volume">3D volume</a>
+                <a href="#sandbox">Sandbox</a>
+                <a href="#longevity">Survival</a>
+                <a href="#simulator">Fluid</a>
+                <a href="#model">Methods</a>
+            </nav>
+            <button id="export"><svg><use href="#download"/></svg>Export CSV</button>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <div id="startup" role="status">
+            <span>Opening Rheos&hellip; If this message stays visible, open index.html in a browser with JavaScript enabled.</span>
+            <a href="?mode=2d#simulator">Start in 2D</a>
+        </div>
+        <section id="collagen">
+            <div class="page-title">
+                <div>
+                    <h1>Human collagen and aging</h1>
+                    <p>Compare fibrils in younger and older skin. Then test how collagen fibers align as the tissue stretches.</p>
+                </div>
+                <div class="mode-row" id="imageMethod" role="group" aria-label="Microscope view">
+                    <button data-method="afm">Fibrils</button>
+                    <button data-method="inset">Detail</button>
+                    <button data-method="stain">Bundles</button>
+                </div>
+                <button class="primary" id="jumpStretch"><svg><use href="#play"/></svg>Play stretch</button>
+            </div>
+            <div class="evidence-row">
+                <div class="panel micro-panel">
+                    <div id="microPair">
+                        <figure>
+                            <figcaption><strong>28 years</strong> Younger donor</figcaption>
+                            <img data-method="afm" src="sources/afm-young.png" alt="Younger dermis: long packed collagen fibrils in atomic force microscopy">
+                            <img hidden data-method="inset" src="sources/inset-young.png" alt="Detail of intact fibrils marked with white arrows">
+                            <img hidden data-method="stain" src="sources/stain-young.png" alt="Sirius red stain of collagen bundles in the younger sample">
+                        </figure>
+                        <figure>
+                            <figcaption><strong>82 years</strong> Older donor</figcaption>
+                            <img data-method="afm" src="sources/afm-older.png" alt="Older dermis: fragmented, less organized collagen fibrils in atomic force microscopy">
+                            <img hidden data-method="inset" src="sources/inset-older.png" alt="Detail showing fragments marked with red arrows">
+                            <img hidden data-method="stain" src="sources/stain-older.png" alt="Sirius red stain of the older sample showing larger gaps between bundles">
+                        </figure>
+                    </div>
+                    <p id="methodNote"></p>
+                    <a class="credit" href="https://journals.plos.org/plosone/article/figure?id=10.1371/journal.pone.0292791.g001" target="_blank" rel="noopener">He, Fisher, Kim &amp; Quan (2023) &middot; Figure 1, cropped &middot; CC BY 4.0</a>
+                </div>
+                <aside class="panel roughness">
+                    <h2>Fibril surface roughness</h2>
+                    <label class="select">
+                        <select id="dermalLayer" aria-label="Dermal layer for roughness">
+                            <option value="reticular">Reticular dermis &middot; deeper</option>
+                            <option value="papillary">Papillary dermis &middot; superficial</option>
+                        </select><svg><use href="#down"/></svg>
+                    </label>
+                    <svg id="roughPlot" class="data-plot" viewBox="0 0 370 186" role="img" aria-label="Surface roughness in nanometers, six measurements per group"></svg>
+                    <div class="rough-caption">Roughness (nm) &middot; Vertical lines mark means</div>
+                    <strong id="roughFinding"></strong>
+                    <p>Six donors per group. Values are approximate readings from Fig. 1F. The images show two different donors. Changing the layer changes the plot, not the images.</p>
+                </aside>
+            </div>
+            <section class="panel bundle-test">
+                <div>
+                    <h2>How hard are the collagen bundles?</h2>
+                    <p>In the deeper dermis, a diamond probe met more resistance in older skin. These are local indentation measurements, not the force needed to stretch a skin specimen.</p>
+                    <a class="credit" href="https://doi.org/10.1371/journal.pone.0292791" target="_blank" rel="noopener">He et al. &middot; Reticular dermis, results for Fig. 2 &middot; Mean &plusmn; SEM, six donors per group</a>
+                </div>
+                <table aria-label="Reticular bundle nanoindentation">
+                    <thead><tr><th>Bundle property</th><th>Younger</th><th>Older</th></tr></thead>
+                    <tbody id="bundleData"></tbody>
+                </table>
+            </section>
+            <div class="section-title">
+                <h2>How do the fibers move under tension?</h2>
+                <span>S22 &middot; Thigh skin &middot; Age 88</span>
+            </div>
+            <section class="panel stretch-study">
+                <div>
+                    <div class="load-pair">
+                        <figure>
+                            <figcaption>Published SHG <b id="imageStrain"></b></figcaption>
+                            <div id="loadFrames">
+                                <img src="sources/shg-10.png" data-strain="10" hidden alt="Second harmonic generation image of S22 collagen at ten percent strain">
+                                <img src="sources/shg-15.png" data-strain="15" hidden alt="S22 collagen at fifteen percent strain">
+                                <img src="sources/shg-30.png" data-strain="30" alt="S22 collagen at thirty percent strain">
+                                <img src="sources/shg-40.png" data-strain="40" hidden alt="S22 collagen at forty percent strain">
+                            </div>
+                        </figure>
+                        <figure>
+                            <figcaption>Model <b id="liveStrain"></b></figcaption>
+                            <div id="deformation">
+                                <div id="deformTile"><img alt="Simulation deforming a crop of the 10% image"><span></span></div>
+                            </div>
+                        </figure>
+                    </div>
+                    <div class="stretch-transport">
+                        <button id="stretchPlay" class="primary" aria-label="Play stretch"><svg><use href="#play"/></svg></button>
+                        <input type="range" id="frameScrub" aria-label="Model strain in percent" min="10" max="40" step="0.1" value="30">
+                    </div>
+                    <div class="mode-row" id="strainSteps" role="group" aria-label="S22 microscopy strain">
+                        <button data-strain="10">10%</button><button data-strain="15">15%</button>
+                        <button data-strain="30">30%</button><button data-strain="40">40%</button>
+                    </div>
+                    <div id="frameLabel">Published frame &middot; 3D orientation index <strong id="frameIndex"></strong></div>
+                    <p>Left: nearest published second-harmonic image, white bar 100 &micro;m. Right: a crop of the 10% image stretched by the model. Only the four stops are measurements.</p>
+                </div>
+                <div>
+                    <h2>Do fibers follow the tissue stretch?</h2>
+                    <p>Start with the measured fiber directions at 10% strain. Assume every region stretches equally, then compare the predicted alignment with the later measurements.</p>
+                    <label class="select">
+                        <select id="widthModel" aria-label="Assumption about transverse stretch">
+                            <option value="free">Width contracts at constant volume</option>
+                            <option value="fixed">Width stays fixed</option>
+                        </select><svg><use href="#down"/></svg>
+                    </label>
+                    <svg id="anglePlot" class="data-plot" viewBox="0 0 482 183" role="img" aria-label="Fraction within 30 degrees of the stretch axis at each strain, digitized versus predicted"></svg>
+                    <div class="curve-key"><span>From Fig. 6B</span><span>Uniform stretch model</span></div>
+                    <p id="alignmentFinding"></p>
+                    <p>Drag the plot or scrub the slider to move S22 in the test below. The imaging run paused between stretches; the separate tensile test did not.</p>
+                    <a class="credit" href="https://doi.org/10.1007/s10237-023-01813-3" target="_blank" rel="noopener">Zhou et al. (2024) &middot; Fig. 6A, B and D, cropped and digitized &middot; CC BY 4.0</a>
+                </div>
+            </section>
+            <div class="section-title">
+                <h2>Stretch a skin specimen</h2>
+                <label class="select"><select id="specimen" aria-label="Tensile specimen"></select><svg><use href="#down"/></svg></label>
+            </div>
+            <div class="panel tensile">
+                <div>
+                    <div class="between"><h2>Measured samples</h2><small>24 thigh specimens</small></div>
+                    <div id="agePlot" role="group" aria-label="Choose a sample by age and measured linear modulus"></div>
+                    <p class="axis-text">Donor age (years) &middot; Select a point</p>
+                    <dl id="sampleMetrics"></dl>
+                    <p>Older donors tended to have a lower tensile modulus, but age alone does not determine it. Among four specimens from 88-year-olds, it ranged from 10.91 to 21.66 MPa.</p>
+                </div>
+                <div>
+                    <div class="between"><h2>Stress vs. strain</h2><small>Uniaxial tension</small></div>
+                    <svg id="stressPlot" class="data-plot" viewBox="0 0 480 220" role="img" aria-label="Modeled stress curve and reported midpoint and maximum"></svg>
+                    <div class="curve-key"><span>Reported points</span><span id="modelKey">Model</span></div>
+                    <div id="strainControl">
+                        <label for="stretch">Applied strain <output id="strainLabel" for="stretch"></output></label>
+                        <input type="range" min="0" max="45" value="30" id="stretch" step="0.1">
+                        <div class="between"><small>0%</small><small id="strainMax"></small></div>
+                        <div class="between"><b>Estimated tensile stress</b><strong id="stressEstimate"></strong></div>
+                    </div>
+                    <p id="checkFit"></p>
+                </div>
+            </div>
+            <p class="fit-text" id="fitValidation"></p>
+            <p class="fit-text">Tensile stress is for the whole test specimen, including elastin, not an isolated collagen fibril. Age identifies each sample; it does not set the stiffness. <a href="#model">Equation and limits</a></p>
+            <a class="credit" href="https://doi.org/10.1007/s10237-023-01813-3" target="_blank" rel="noopener">Zhou et al. (2024) &middot; Supplementary Table S1 &middot; CC BY 4.0</a>
+        </section>
+        <section id="volume" hidden>
+            <div class="page-title">
+                <div>
+                    <h1>Inside the reticular dermis</h1>
+                    <p>Rotate a human collagen network, then cut through 192 microscope sections to follow the bundles in depth.</p>
+                </div>
+                <div class="actions">
+                    <button id="stackReset"><svg><use href="#reset"/></svg>Reset</button>
+                    <button class="primary" id="stackScan"><svg><use href="#play"/></svg>Scan depth</button>
+                </div>
+            </div>
+            <div class="workspace stack-layout">
+                <div class="panel viewer">
+                    <div id="stackStage">
+                        <img id="stackAtlas" src="sources/dermis-atlas.jpg" hidden alt="">
+                        <canvas id="stackCanvas" tabindex="0" aria-label="Volume of human dermis. Drag or use arrows to rotate, scroll or use plus and minus to zoom. Home resets."></canvas>
+                        <canvas id="largePlane" width="224" height="224" aria-label="Selected optical section" hidden></canvas>
+                        <svg id="stackOutline" aria-hidden="true"></svg>
+                        <div class="overlay upper">
+                            <label class="glass select">
+                                <select id="stackChannel" aria-label="Microscopy display">
+                                    <option value="both">Both signals</option>
+                                    <option value="shg">Collagen</option>
+                                    <option value="tpaf">Elastic fibers</option>
+                                </select><svg><use href="#down"/></svg>
+                            </label>
+                            <button class="glass" id="stackOrbit" aria-pressed="false">Orbit</button>
+                            <button class="glass" id="stackExpand" aria-label="Expand viewer"><svg><use href="#expand"/></svg></button>
+                        </div>
+                        <div class="overlay stack-key"><span>Collagen &middot; SHG</span><span>Elastic fibers &middot; TPAF</span><b id="stackMode"></b></div>
+                        <div id="stackStatus" role="status">Preparing volume&hellip;</div>
+                    </div>
+                    <div class="stack-timeline">
+                        <label for="stackDepth">Cut to section <output id="stackNumber" for="stackDepth"></output></label>
+                        <input id="stackDepth" type="range" min="1" max="192" value="1">
+                        <div class="step-cell">
+                            <button id="stackPrev" aria-label="Previous section">&lsaquo;</button>
+                            <button id="stackNext" aria-label="Next section">&rsaquo;</button>
+                        </div>
+                    </div>
+                </div>
+                <aside class="panel stack-tools">
+                    <div class="between">
+                        <h2>Optical section</h2>
+                        <span>633 &times; 633 &micro;m</span>
+                    </div>
+                    <button id="stackSlice" aria-label="Enlarge the original merged optical section" aria-pressed="false">
+                        <canvas id="stackPlane" width="224" height="224"></canvas>
+                        <svg><use href="#expand"/></svg>
+                    </button>
+                    <small id="stackSliceHint">Original colors &middot; Select to enlarge</small>
+                    <label for="stackCutoff">Signal threshold <output for="stackCutoff"></output></label>
+                    <input type="range" min="10" max="85" value="40" id="stackCutoff">
+                    <label for="stackZoom">Magnification <output for="stackZoom"></output></label>
+                    <input type="range" min="70" max="275" value="100" step="5" id="stackZoom">
+                    <p id="volumeHint">Drag to rotate and scroll to zoom. Raise the threshold to isolate brighter structures. The section preview always shows both signals.</p>
+                </aside>
+            </div>
+            <p class="fit-text">This is biaxially extended, cleared human skin from a different study, not S22 or an aging sequence. Depth follows the published movie. Brightness is not a measurement of collagen mass.</p>
+            <a class="credit" href="https://doi.org/10.1038/s41598-019-47213-5" target="_blank" rel="noopener">Ueda et al. (2019) &middot; Supplementary Movie 1, downsampled and volume-rendered &middot; CC BY 4.0</a>
+        </section>
+        <section id="sandbox" hidden>
+            <div id="tissue">
+            <div class="page-title">
+                <div>
+                    <h1>Hypothetical cell network</h1>
+                    <p>This random spring network is not reconstructed collagen. Its stiffness and injury response are model assumptions. <a href="#collagen">View measured collagen</a>.</p>
+                </div>
+                <div class="actions">
+                    <button id="skinReset"><svg><use href="#reset"/></svg>Reset</button>
+                    <button class="primary" id="skinPlay"><svg><use href="#play"/></svg><span>Replay aging</span></button>
+                </div>
+            </div>
+            <div class="workspace skin-grid">
+                <div class="panel viewer">
+                    <div class="tissue-scene">
+                        <canvas id="dermis" tabindex="0" aria-label="Simulated 3D collagen matrix. Drag or use arrow keys to rotate, scroll or use plus and minus to zoom, select a cell to inspect it."></canvas>
+                        <div class="overlay upper">
+                            <label class="select glass">
+                                <svg><use href="#cube"/></svg>
+                                <select id="tissueLayer" aria-label="Tissue rendering">
+                                    <option value="network">3D tissue model</option>
+                                    <option value="cells">Fibroblast view</option>
+                                    <option value="load">Tensile load</option>
+                                </select><svg><use href="#down"/></svg>
+                            </label>
+                            <span class="orbit-hint">Drag to rotate &middot; Scroll to zoom &middot; Click a cell</span>
+                            <button class="glass" id="skinHome" aria-label="Reset tissue camera" title="Reset tissue camera"><svg><use href="#reset"/></svg></button>
+                        </div>
+                        <div class="overlay tissue-key">
+                            <span>Fibroblast</span><span id="bundleKey">Collagen</span><span id="linkKey">Glycation</span>
+                            <b id="sceneState"></b>
+                        </div>
+                    </div>
+                    <div class="skin-time">
+                        <label for="skinAge">Model age <output id="skinAgeLabel" for="skinAge"></output></label>
+                        <input type="range" min="25" max="80" step="1" value="80" id="skinAge">
+                        <button id="cutMatrix"><svg><use href="#pulse"/></svg><span>Injure matrix</span></button>
+                    </div>
+                    <div id="injuryTime" hidden>
+                        <label for="postYears">Years after injury <output id="postLabel" for="postYears"></output></label>
+                        <input type="range" id="postYears" min="0" max="5" value="0" step="1">
+                        <span id="gapClosed"></span>
+                    </div>
+                    <div id="tissueStats"></div>
+                </div>
+                <aside class="panel skin-side">
+                    <div>
+                        <h2>Human skin microscopy</h2>
+                        <div class="donor-labels"><span>24 years</span><span>75 years</span></div>
+                        <img src="sources/qin-2014-fig1a.png" alt="Multiphoton images: extended red fibroblasts in young skin and contracted fibroblasts in older skin." width="293" height="111">
+                        <p>The red fibroblasts in the older sample are less spread out. Bars: 25 &micro;m.</p>
+                        <a class="credit" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4326925/#fig01" target="_blank" rel="noopener">Qin et al., Aging Cell (2014) &middot; Fig. 1A, cropped &middot; CC BY</a>
+                    </div>
+                    <div>
+                        <div class="between">
+                            <h2>Fibroblast <span id="cellName"></span></h2>
+                            <div class="step-cell"><button id="previousCell" aria-label="Previous fibroblast">&lsaquo;</button><button id="nextCell" aria-label="Next fibroblast">&rsaquo;</button></div>
+                        </div>
+                        <div id="cellReadings"></div>
+                        <p id="cellNote"></p>
+                    </div>
+                </aside>
+            </div>
+            <div class="section-title">
+                <h2>Swap the cells or the matrix</h2>
+                <span>Simulated collagen synthesis &middot; 25-year reference = 100%</span>
+            </div>
+            <div id="swaps" role="group" aria-label="Tissue state"></div>
+            <p id="swapFinding" aria-live="polite"></p>
+            <section class="panel skin-motion">
+                <div>
+                    <h2>More movement, less useful force?</h2>
+                    <p>First, both tissues receive identical random forces. Then the cells contract together in a separate test. Can the tissue still transmit that pull?</p>
+                    <div id="motionReadout"></div>
+                    <p id="motionNote"></p>
+                </div>
+                <div>
+                    <div class="between"><b>Matrix displacement over time</b><button id="noiseAgain">New noise</button></div>
+                    <svg id="motionChart" viewBox="0 0 510 130" role="img" aria-label="Root-mean-square displacement at each sample under matched random forcing"></svg>
+                    <div class="curve-key"><span>Age 25</span><span id="motionState"></span></div>
+                </div>
+            </section>
+            <div class="skin-bottom">
+                <section class="panel">
+                    <h2>Which mechanism matters?</h2>
+                    <p>Switch off one process and replay the same tissue history.</p>
+                    <label class="switch"><input type="checkbox" id="skin-intrinsic" checked>Loss of fibroblast production capacity</label>
+                    <label class="switch"><input type="checkbox" id="skin-feedback" checked>Matrix feedback on synthesis and breakdown</label>
+                    <label class="switch"><input type="checkbox" id="skin-glycation" checked>Glycation crosslinks stiffen collagen</label>
+                    <p>Stiffness is the force needed for a fixed stretch. A stiffer matrix need not contain more intact collagen.</p>
+                </section>
+                <section class="panel">
+                    <div class="between"><h2>How does the model compare?</h2><a href="#model">Methods</a></div>
+                    <div class="scroll"><table id="skinEvidence"></table></div>
+                    <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1606623/" target="_blank" rel="noopener">Varani et al. (2006)</a> compared skin from people aged 18&ndash;29 and 80+. The model uses their cell capacity and contact data. The other rows are comparisons, not independent validation. These results do not estimate lifespan.</p>
+                </section>
+            </div>
+            </div>
+        </section>
+        <section id="longevity" hidden>
+            <div class="page-title">
+                <div>
+                    <h1>Aging &amp; longevity</h1>
+                    <p>Separate population model using <a id="sourceTable" target="_blank" rel="noopener">2023 U.S. mortality rates</a>. The dermis experiment does not change these curves.</p>
+                </div>
+                <div class="actions">
+                    <label class="select">
+                        <select id="population" aria-label="Life table population">
+                            <option value="total">Total population</option>
+                            <option value="female">Females</option>
+                            <option value="male">Males</option>
+                        </select><svg><use href="#down"/></svg>
+                    </label>
+                    <button id="resetLife"><svg><use href="#reset"/></svg>Reset</button>
+                </div>
+            </div>
+            <div class="workspace life-grid">
+                <div class="panel life-main">
+                    <div id="outcomes"></div>
+                    <div class="life-chart">
+                        <div class="between">
+                            <label class="select glass">
+                                <select id="lifeSignal" aria-label="Age trajectory">
+                                    <option value="survival">Cohort survival</option>
+                                    <option value="death">Annual mortality</option>
+                                    <option value="tau">Recovery time</option>
+                                    <option value="rms">Fluctuation amplitude</option>
+                                </select><svg><use href="#down"/></svg>
+                            </label>
+                            <div class="curve-key"><span id="baseLegend">CDC baseline</span><span>Scenario</span></div>
+                        </div>
+                        <div class="trajectory"><canvas id="cohortPlot" aria-label="Age trajectories. Select an age with the slider below."></canvas></div>
+                        <div id="readings"></div>
+                    </div>
+                    <div class="inspect-life">
+                        <label for="inspectAge">Inspect age <output id="atAge" for="inspectAge">75</output></label>
+                        <input type="range" id="inspectAge" min="40" max="90" step="1" value="75">
+                    </div>
+                </div>
+                <aside class="panel controls life-controls">
+                    <h2><svg><use href="#sliders-icon"/></svg>Hypothetical intervention</h2>
+                    <label class="select">
+                        <select id="intervention" aria-label="Intervention scenario">
+                            <option value="slow">Slow damage accumulation</option>
+                            <option value="matrix">Remove matrix crosslinks once</option>
+                            <option value="feedback">Restore feedback once</option>
+                            <option value="noise">Reduce stress noise</option>
+                            <option value="none">No intervention</option>
+                        </select><svg><use href="#down"/></svg>
+                    </label>
+                    <p id="scenarioDescription"></p>
+                    <div id="lifeSliders"></div>
+                    <div class="life-caution">
+                        <b>Assumption, not a treatment estimate</b>
+                        <p id="linkExplanation"></p>
+                        <button id="unlink">Test zero mortality link</button>
+                    </div>
+                </aside>
+            </div>
+            <div class="section-title">
+                <h2>Recovery after the same stressor</h2>
+                <span><a href="#model">How the model works</a></span>
+            </div>
+            <div class="panel challenge">
+                <div>
+                    <div class="between">
+                        <h2 id="challengeTitle">Stress remaining</h2>
+                        <label class="select">
+                            <select id="challengeMode" aria-label="Stress response view">
+                                <option value="response">Isolated response</option>
+                                <option value="shocked">With matched noise</option>
+                            </select><svg><use href="#down"/></svg>
+                        </label>
+                    </div>
+                    <canvas id="challengePlot" aria-label="Recovery during the 26 weeks following a stress impulse"></canvas>
+                    <div class="between">
+                        <div class="curve-key"><span class="youngKey">Age 40</span><span id="shockAge">Age 75</span><span>Scenario</span></div>
+                        <button id="newShock" hidden>New noise</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="scroll"><table id="responseTable"></table></div>
+                    <p id="counterhypothesis"></p>
+                </div>
+            </div>
+            <p class="source-line">Recovery is a model of blood-marker fluctuations, guided by <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8149842/#Fig3" target="_blank" rel="noopener">Pyrkov, Fedichev and colleagues (2021)</a>. It is not a measured healing time or a personal prognosis.</p>
+            <section class="panel assay bridge">
+                <div class="between">
+                    <h2>Does more motion mean more adaptability?</h2>
+                    <button class="primary" id="bridgeRun"><svg><use href="#flask"/></svg><span>Run matched 3D test</span></button>
+                </div>
+                <p id="bridgeExplain"></p>
+                <div id="bridgeResult" hidden>
+                    <div id="snapshots"></div>
+                    <p>3D snapshots before the shock, seed 42. Identical starting tracers, camera and vertical vorticity scale. These are simulated flows, not images of tissue.</p>
+                    <div class="scroll"><table id="bridgeTable"></table></div>
+                    <p id="bridgeFinding"></p>
+                </div>
+            </section>
+        </section>
+        <section id="simulator" hidden>
+            <div class="page-title">
+                <div class="title-group">
+                    <h1>Active fluid lab</h1>
+                    <a href="#experiments">Matched trials</a>
+                    <span id="status" class="status">Running</span>
+                </div>
+                <div class="actions">
+                    <button id="restart" title="Restart the same seed and profile at age zero"><svg><use href="#reset"/></svg>Reset</button>
+                    <label class="select compact">
+                        <select id="speed" aria-label="Simulation speed">
+                            <option value="0.25">0.25&times;</option><option value="0.5">0.5&times;</option>
+                            <option value="1" selected>1&times;</option><option value="2">2&times;</option><option value="4">4&times;</option>
+                        </select><svg><use href="#down"/></svg>
+                    </label>
+                    <button id="playback" class="primary"><svg><use href="#pause"/></svg><span>Pause</span></button>
+                </div>
+            </div>
+
+            <div class="workspace">
+                <div class="panel viewer" id="viewer">
+                    <div class="scene">
+                        <canvas id="field" tabindex="0" aria-label="Fluid volume. Drag or use arrows to orbit, plus and minus to zoom. Click to inject a vortex."></canvas>
+                        <div class="overlay upper">
+                            <div class="dimension glass" role="group" aria-label="Simulation dimension">
+                                <button id="use3D" aria-pressed="true">3D</button>
+                                <button id="use2D" aria-pressed="false">2D</button>
+                            </div>
+                            <label class="select glass">
+                                <svg><use href="#waves"/></svg>
+                                <select id="view" aria-label="Field visualization">
+                                    <option value="flow">Flow field</option><option value="curl">Vorticity</option>
+                                    <option value="speed">Speed</option><option value="stress">Elastic stress</option>
+                                </select><svg><use href="#down"/></svg>
+                            </label>
+                            <span class="orbit-hint spatial">Drag to rotate &middot; Scroll to zoom</span>
+                            <button class="glass spatial" id="homeCamera" aria-label="Reset camera" title="Reset camera"><svg><use href="#cube"/></svg></button>
+                            <button class="glass" id="expandView" aria-label="Expand field" title="Expand field"><svg><use href="#expand"/></svg></button>
+                        </div>
+                        <div class="overlay lower">
+                            <div class="legend"><span id="quantity">Vorticity</span><span id="min">&minus;4</span><i></i><span id="max">+4</span></div>
+                            <label class="depth spatial" title="Impulse location along the view ray, from the near face to the far face">
+                                Depth <input type="range" id="depth" min="0" max="100" value="50" aria-label="Perturbation depth, percent">
+                                <output id="depthValue" for="depth">50%</output>
+                            </label>
+                            <span id="time">t = 0.0</span>
+                        </div>
+                        <div id="probe" hidden role="status"></div>
+                    </div>
+                    <div class="toolbar">
+                        <div class="age">
+                            <div class="between">
+                                <label for="age">Fluid age <output for="age" id="ageValue">0%</output></label>
+                                <label class="switch">Auto-age <input type="checkbox" role="switch" id="auto" checked></label>
+                            </div>
+                            <input id="age" type="range" min="0" max="100" value="0" step="0.01" aria-label="Fluid age, percent">
+                        </div>
+                        <div class="actions">
+                            <button id="perturb" title="Inject a centered vortex and track recovery for 4 time units"><svg><use href="#pulse"/></svg>Perturb</button>
+                            <button id="rejuvenate" title="Remove 60% of accumulated age; keep flow and strain"><svg><use href="#renew"/></svg>Rejuvenate</button>
+                        </div>
+                    </div>
+                </div>
+                <aside class="panel controls">
+                    <h2><svg><use href="#sliders-icon"/></svg>Model parameters</h2>
+                    <label class="select">
+                        <select id="profile" aria-label="Aging profile"></select><svg><use href="#down"/></svg>
+                    </label>
+                    <div id="sliders"></div>
+                </aside>
+            </div>
+
+            <div class="section-title">
+                <h2>Live measurements</h2>
+                <span><svg><use href="#clock"/></svg>Last 12 time units</span>
+            </div>
+            <div class="measurements" id="metrics"></div>
+            <section class="panel history">
+                <div class="between history-title">
+                    <h2><svg><use href="#chart"/></svg>Signal history</h2>
+                    <label class="select"><select id="signal" aria-label="Chart signal"></select><svg><use href="#down"/></svg></label>
+                </div>
+                <p id="definition"></p>
+                <div class="plot">
+                    <canvas id="graph" aria-label="Selected signal versus simulation time"></canvas>
+                    <span id="tooltip" hidden></span>
+                </div>
+                <div class="between chart-meta">
+                    <span>Time &middot; up to 60 units</span>
+                    <div class="keys"><span>Perturbation</span><span>Rejuvenation</span></div>
+                </div>
+            </section>
+        </section>
+
+        <section id="experiments" hidden>
+            <div class="page-title"><h1>Matched fluid trials &middot; <span id="trialDimension">3D</span></h1></div>
+            <div class="panel assay">
+                <div>
+                    <h2>Can more activity coexist with less flexibility?</h2>
+                    <p>Compare young, aged and partially rejuvenated fluids using the same noise sequence. Test each with a new circulation goal and, separately, a vortex impulse.</p>
+                </div>
+                <div class="form-row">
+                    <label>Aging profile<span class="select"><select id="experimentProfile"></select><svg><use href="#down"/></svg></span></label>
+                    <label>First seed<input type="number" id="seed" value="42" min="0" max="9999999" step="1" required></label>
+                    <button class="primary" id="experimentRun"><svg><use href="#flask"/></svg><span>Run 8 trials</span></button>
+                </div>
+            </div>
+            <div id="results" hidden>
+                <div class="section-title"><h2 id="resultTitle"></h2><span id="seeds"></span></div>
+                <div class="panel comparison">
+                    <div id="finding" role="status"></div>
+                    <div id="bars"></div>
+                    <div class="scroll"><table>
+                        <thead><tr><th>Measurement</th><th>Young &middot; 0%</th><th>Aged &middot; 100%</th><th>Rejuvenated &middot; 40%</th></tr></thead>
+                        <tbody id="rows"></tbody>
+                    </table></div>
+                    <p>Mean &plusmn; sample SD across eight seeds. Goal response and recovery are measured after four time units; other values precede the tests. Goal response above 100% means overshoot. Negative recovery means the perturbed flow moved farther from its twin. Each chart has its own scale. These are model outcomes, not biological estimates. <a href="#model">Read the protocol</a>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="model" hidden>
+            <div class="page-title"><h1>Methods &amp; evidence</h1></div>
+            <article class="panel notes">
+                <h2>Human collagen &middot; what was measured</h2>
+                <p><a href="https://doi.org/10.1371/journal.pone.0292791" target="_blank" rel="noopener">He et al. (2023)</a> imaged sun-protected hip skin from younger and older donors. The two microscopy examples are cropped from Fig. 1A and 1D. The plotted roughness values are digitized from the six dots in each group in Fig. 1F, not raw height maps. The layer selector changes the plot only. The authors imaged dried sections; their measurements do not directly describe living, hydrated skin.</p>
+                <p><a href="https://doi.org/10.1007/s10237-023-01813-3" target="_blank" rel="noopener">Zhou et al. (2024)</a> measured collagen structure and tensile mechanics of 24 thigh dermis specimens. The donor ages, collagen metrics and mechanical parameters come from <a href="https://media.springernature.com/original/springer-static/esm/art%3A10.1007%2Fs10237-023-01813-3/MediaObjects/10237_2023_1813_MOESM1_ESM.pdf" target="_blank" rel="noopener">supplementary Table S1</a>. Thickness uncertainty is the reported standard error. The SHG frames are cropped from Fig. 6A and the approximate orientation indices come from the red markers of Fig. 6D. Both articles are <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+                <p>For the bundle test we use the reported mean and standard error in the Results text accompanying Fig. 2. The paper's percentage wording is inconsistent with those means, so the display uses the numbers with units. The probe measures local resistance to indentation, while the tensile moduli describe stretching separate skin specimens. Do not convert one into the other.</p>
+                <h2>Depth scan &middot; a separate human specimen</h2>
+                <p><a href="https://doi.org/10.1038/s41598-019-47213-5" target="_blank" rel="noopener">Ueda et al. (2019)</a>, Supplementary Movie 1, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We reduced all 192 frames to 224 &times; 224 pixels each and stacked them in movie order. The volume uses the reported 633 &micro;m field width and assumes consecutive sections follow the study's 2 &micro;m acquisition interval. Absolute depth is unknown. The cyan and red displays approximate the authors' merged colors, not independent raw channels. The brightness threshold and opacity are display choices; this is not a segmentation or a model of fiber connections.</p>
+                <h2>Fiber alignment &middot; specimen S22</h2>
+                <p>We read the in-plane direction curves in Zhou Fig. 6B at 5&deg; intervals, normalize each distribution and count the share within 30&deg; of the pull (0&ndash;30&deg; and 150&ndash;180&deg;). This is our summary of the plotted signal, not a count of distinct fibers. The 30&deg; cutoff is a convention. The separate 3D orientation index is read from Fig. 6D; the article text and plot give slightly different values.</p>
+                <p>At strain x, the horizontal stretch relative to the first image is (1 + x)/1.10. The model applies that same stretch everywhere. Width either stays fixed or shrinks by the inverse square root of the horizontal stretch, assuming equal contraction in width and thickness at constant volume. We transform the 10% directions only. Later measurements are comparisons, not inputs. Differences can reflect nonuniform deformation, imaging and figure-reading error. These images do not track individual fibers in 3D.</p>
+                <h2>Stretch test &middot; what is modeled</h2>
+                <p>Let x be strain, X the maximum reported test strain, S the stress at X, and E1 and E2 the reported initial and linear-region tensile moduli. The model estimates stress as E1 x + (S &minus; E1 X)(x/X)<sup>p</sup>, where p = (E2 &minus; E1)X/(S &minus; E1 X). It approximates the linear-region slope by the terminal slope. This is an interpolation, not the original stress trace or a molecular law. No curve is drawn for S11, S18 or S24 because E1 is missing.</p>
+                <p>The measured half-stress point checks the interpolation, not an independent sample. This study does not measure how an individual's tissue ages or estimate treatment effects. None of the synthetic 3D, population or fluid outputs drive the collagen data. CSV distinguishes table entries, approximate figure readings and the current model curve. All exported strains are fractions.</p>
+                <h2>3D sandbox &middot; a separate hypothetical network</h2>
+                <p>Dermal fibroblasts make type I collagen. As the surrounding matrix fragments, cells lose attachment and spread less. Experiments link reduced spreading to weaker <a href="https://pubmed.ncbi.nlm.nih.gov/26780887/" target="_blank" rel="noopener">TGF-&beta; signaling</a> and higher <a href="https://pubmed.ncbi.nlm.nih.gov/25201474/" target="_blank" rel="noopener">MMP-1 expression</a>. MMP-1 cleaves collagen. This can further reduce mechanical support, creating a <a href="https://pubmed.ncbi.nlm.nih.gov/19116368/" target="_blank" rel="noopener">feedback loop</a>. The illustration is not microscopy. The separate micrographs are cropped from Fig. 1A by Qin, Voorhees, Fisher and Quan (2014), CC BY, DOI 10.1111/acel.12265.</p>
+                <p>The simulation starts with 72 fibroblasts on a 3D graph of collagen bundles. All ages are elapsed model time. We use 25 and 80 as representative ages for the younger and older groups in <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1606623/" target="_blank" rel="noopener">Varani et al. (2006)</a>. The exponential decline in intrinsic fibroblast capacity is anchored to isolated-cell procollagen measurements of 82 vs 56 ng/mL. This interpolation and the variation between cells are assumptions. We use a <a href="https://pubmed.ncbi.nlm.nih.gov/10976109/" target="_blank" rel="noopener">15-year skin collagen half-life estimate</a> as a turnover scale, not a wound healing time.</p>
+                <h2>What does each fibroblast sense?</h2>
+                <p>Local support m is the average intact mass of attached bundles. Contact relative to young is r = 2m/(1 + m), capped at 1. The model estimates attached cell boundary as 78% &times; r and spreading as r&sup2;. The TGF-&beta; response proxy equals spreading. Synthesis is intrinsic capacity times this response. The MMP-1 drive proxy is 1 + 0.86(1 &minus; r&sup2;). The gain was chosen to approximately reproduce 58% attachment in older skin. Disabling feedback fixes both signaling proxies at 1. These are not measured protein concentrations.</p>
+                <p>Every eighth of a year, adjacent cells deposit collagen into each bundle while local protease activity removes it. A separate pool tracks fragments and clearance. Glycation moves some intact material into a crosslinked subset. The rate, clearance and stiffness effects are assumptions. The model does not resolve immune responses, fibroblast division, blood supply, UV exposure or a complete wound. No projected human intervention or lifespan gain follows from it.</p>
+                <h2>Swaps and local injury</h2>
+                <p>Each swap replaces either the cellular capacity or matrix pools with the same patch at 25, keeping the other component unchanged. Cell shape and signaling re-equilibrate immediately. This is a hypothetical exchange, not a treatment. The synthesis readout is compared with tissue procollagen as a proxy, not the same assay.</p>
+                <p><b>Injure matrix</b> fragments 65% of every bundle touching the selected cell. The uninjured copy ages alongside it for five years. Select a different cell or swap to repeat the challenge. The stiffness gap is uninjured minus injured reaction force. Recovery is the fraction of that initial gap closed; a negative value means the gap grew. The gap can also shrink because the reference deteriorates. Use both stiffnesses when interpreting it.</p>
+                <p>The tensile view applies a scalar displacement between opposite faces of the 3D graph. Each bundle transmits load according to its orientation, intact mass and crosslinks. Warm colors show higher absolute load within that frame, not a calibrated stress scale. The stiffness readout is relative to the same network at age 25; it is not a clinical skin measurement.</p>
+                <p>For the motion test, freeze the tissue composition and hold both faces fixed. Identical random forces act on free nodes with unit drag. The chart samples root-mean-square displacement from rest over 24 dimensionless time units after warm-up. In a separate contraction test, each bundle tries to shorten in proportion to its two cells' mean spreading. We measure the resulting force on the fixed faces. These are mechanical hypotheses, not measured cellular activity, metabolic expenditure or proof of adaptation.</p>
+                <h2>Population survival &middot; published data</h2>
+                <p>The baseline uses <a href="https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/NVSR/74-06/" target="_blank" rel="noopener">NCHS United States Life Tables, 2023, tables 1&ndash;3</a>. Start with 100,000 survivors at the 40th birthday. Each year, multiply survivors by one minus the age-specific probability of death. Mean age at death is 40 plus the area under the conditional survival curve, including the published remaining years at 100 for those still alive. These are period rates held fixed, not predictions for a birth cohort or an individual.</p>
+                <h2>Resilience &middot; literature-guided model</h2>
+                <p><a href="https://doi.org/10.1038/s41467-021-23014-1" target="_blank" rel="noopener">Pyrkov et al. (2021), Fig. 3</a> report an autocorrelation time for a blood-count-derived index (DOSI) increasing from about two weeks to over eight across ages 40&ndash;90. We approximate those endpoints as two and eight weeks and interpolate the recovery <em>rate</em> linearly. This is not a fit to individual participants. We do not assume a maximum human lifespan.</p>
+                <p>In a stochastic recovery model, a deviation x obeys dx = &minus;kx dt + &radic;(2D) dW. Holding age fixed, the fraction of a shock still present at week t is exp(&minus;kt), the correlation time is 1/k and the stationary fluctuation amplitude is &radic;(D/k). D starts at 0.5. The noisy view adds the same sequence of standardized weekly shocks to each trajectory; the isolated view subtracts a matched unshocked twin and normalizes by the initial shock. Recovery here is a statistical time scale, not recovery from a particular disease.</p>
+                <h2>Damage and repair &middot; assumptions</h2>
+                <p>Matrix burden C and feedback loss F each start at zero at 40 and gain 0.02 per year through 90. The restoring rate in weeks<sup>&minus;1</sup> is k = 0.5 &minus; 0.375 [wC + (1 &minus; w)F]. The matrix share w is unknown. <a href="https://pubmed.ncbi.nlm.nih.gov/19556458/" target="_blank" rel="noopener">Coupp&eacute; et al. (2009)</a> found higher tendon crosslink concentrations in seven older vs ten younger men without a significant difference in mechanical properties. That does not establish a causal link to organism-wide resilience or lifespan. Set w to zero to test no matrix contribution.</p>
+                <p>Slower accumulation reduces future increments of both stocks. One-time repair subtracts a fraction of one existing stock; the difference from baseline halves over the chosen interval as damage reaccumulates. Noise reduction lowers D, not k. No intervention rewinds chronological age.</p>
+                <h2>From recovery to longevity &middot; unverified hypothesis</h2>
+                <p>For each year before 90, the scenario scales the baseline hazard by (1 &minus; f) + f &times; V<sub>scenario</sub>/V<sub>baseline</sub>, where V = D/k and f is the assumed mortality link. We convert hazard back to annual death probability. Neither paper estimates f. Its default is an illustration, not evidence. At f = 0, changing recovery cannot change survival. From age 90 onward both arms use identical conditional mortality, but the number reaching 90 may differ.</p>
+                <h2>How the fluid test connects</h2>
+                <p>At the selected birthday, the 3D comparison sends C to crosslinks, memory and mode restriction and F to feedback decline and noise susceptibility, multiplying the balanced fluid settings by each burden. External forcing amplitude scales with &radic;(D/0.5). Each state is run at fixed conditions with identical seeds. This tests the analogy; fluid measurements never set human mortality rates.</p>
+                <h2>Separate fluid lab</h2>
+                <p>This is a dimensionless driven fluid, not a calibrated organism. Its age slider is exposure to five adjustable mechanisms, not years of human life. At zero exposure their effects vanish. Active drive acts at every age. Auto-age takes 120 time units to go from 0 to 100%. Use the slider or turn off Auto-age to hold a condition.</p>
+                <p><b>Rejuvenate</b> removes 60% of the current exposure, not 60 percentage points. Velocity, elastic strain, noise and time carry through. Pausing lets you change parameters without evolving the state. Reset repeats seed 42 at age zero with your chosen sliders.</p>
+                <h2>What moves the field?</h2>
+                <p>In 3D, 50 Fourier wave vectors have two independent transverse directions each, giving 200 real velocity coordinates in a periodic 4&pi; by 2&pi; by 2&pi; box. In 2D, 44 wave vectors give 88 coordinates on a 4&pi; by 2&pi; domain. Both solvers evolve incompressible advection, viscous drag and a relaxing elastic memory. A saturating pump amplifies a band of modes without choosing their phases. Separately, feedback steers the flow toward a unit-RMS circulation pattern. Colored external noise disturbs it.</p>
+                <p>Use <b>3D / 2D</b> to switch between independent simulations. Experiments follow the selected dimension. In 3D, drag to orbit, scroll to zoom and select the cube to reset the camera. With the field focused, arrow keys rotate and + / &minus; zoom. The Depth slider locates the impulse along the clicked ray, from the nearest face (0%) to the farthest (100%).</p>
+                <p>Tracers follow a sampled velocity field. In 3D the flow colors show signed vertical vorticity; other views color the trails by the magnitude of vorticity, speed or elastic memory stress. In 2D positive vorticity rotates clockwise on screen and stress is signed. Colors clip at the legend limits. Tracers never enter the measurements.</p>
+                <h2>Activity versus useful motion</h2>
+                <p>Try the noise-sensitive profile, then the rigid network. Watch fluctuation amplitude separately from target error, controllability and recovery. High fluctuation amplitude can reflect poorly suppressed disturbances. Low activity can instead indicate a nearly immobilized network. Use the no-aging profile as a negative control.</p>
+                <p><b>Perturb</b> adds a unit-RMS vortex at the center. Click the field for a different location. A copy with identical future noise and parameter changes receives no impulse. Recovery measures how much of the resulting velocity difference has disappeared, not proximity to a healthy target. A fresh impulse starts a new comparison.</p>
+                <h2>Measurement definitions</h2>
+                <dl id="definitions"></dl>
+                <h2>Matched trial protocol</h2>
+                <p>Each seed starts three trajectories from identical random conditions. Young stays at zero age, aged stays at 100%, and the third spends 20 time units at 100% before rejuvenating to 40%. All evolve to time 38. The final 12 units supply the fluctuation statistics. Each trajectory then branches into three copies: unchanged, perturbed, and given a new target. The branches share the same noise for four more time units.</p>
+                <p><b>Goal response</b> measures how far the commanded flow moves in the requested direction relative to its unchanged copy. The new goal shifts the old circulation pattern horizontally by &pi;/3 without changing its energy. A 100% response reproduces the requested displacement along that direction; negative means opposing it. Unlike the linear controllability probe, this test evolves the full nonlinear fluid.</p>
+                <p>The summary counts seeds with higher aged activity, lower goal response and lower recovery than young. It is descriptive, not a significance test. Try <b>Noise only</b> to hold all other mechanisms fixed. The spectral gap and controllability then stay constant by construction, even if the nonlinear response changes.</p>
+                <p>In the live view, the first 12 units of history are a young baseline following 12 units of warm-up. Negative time denotes that baseline. Rolling windows may mix ages or include shocks. For fixed-age estimates use the experiments, not the moving window.</p>
+                <h2>Thermodynamic limits</h2>
+                <p>Only viscous, frictional and memory losses are counted as irreversible heat in an isothermal continuum at T = 1. The stochastic drive is external work, not equilibrium thermal noise. Entropy production here excludes unmodeled pump, controller and environmental costs. The probe gap and controllability refer to a linear subsystem, not the full nonlinear stochastic generator.</p>
+            </article>
+        </section>
+    </main>
+    <footer class="wrap"><span>Rheos &nbsp; / &nbsp; <span id="labName">Aging and longevity</span></span><span id="modelSize"></span></footer>
+</body>
+</html>

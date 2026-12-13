@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.woff2 binary
+index.html -diff
+collagen-data.js linguist-generated=true
+index.html linguist-generated=true

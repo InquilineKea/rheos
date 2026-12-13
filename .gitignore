@@ -1,0 +1,18 @@
+# Local research archives and raw material. Only publish the credited panels,
+# volume atlas, README illustration and data extraction scripts.
+/sources/*
+!/sources/extract_*.py
+!/sources/afm-*.png
+!/sources/inset-*.png
+!/sources/stain-*.png
+!/sources/shg-*.png
+!/sources/qin-2014-fig1a.png
+!/sources/dermis-atlas.jpg
+!/sources/volume-preview.jpg
+/tests/*.png
+/tests/*.jpg
+*.csv
+__pycache__/
+node_modules/
+.env
+.env.*
